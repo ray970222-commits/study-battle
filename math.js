@@ -13,16 +13,17 @@ function long(n,d){const D=[...String(n)].map(Number),L=D.length,c=22,h=28,x0=34
   y+=h;T(cur,L-1,y,cur?' class="r"':'');const w=X(L-1)+22;
   return `<svg class="long" viewBox="0 0 ${w} ${y+10}" width="${w*1.15|0}" role="img" aria-label="${n} 除以 ${d} 的直式"><text x="14" y="50">${d}</text>${[...D].map((t,i)=>`<text x="${X(i)}" y="50">${t}</text>`).join('')}<path d="M${x0-6} 28q9 14 0 28M${x0-6} 28H${w-8}"/>${o.join('')}</svg>`}
 const chk=(n,d,q,r)=>r?`驗算：${d}×${q}＝${d*q}，${d*q}＋${r}＝${n}。`:`驗算：${d}×${q}＝${n}。`;
-/* 分組圖：每 d 個圈成一組，剩下的用虛線框。數字小的才畫 */
-const dots=(n,d,q,r)=>n>50||q<1||d>9?'':`<div class="dots" role="img" aria-label="${n} 個，每 ${d} 個一組，有 ${q} 組${r?`，剩下 ${r} 個`:''}">${[...Array(q)].map(()=>`<span>${'<i></i>'.repeat(d)}</span>`).join('')}${r?`<span class="l">${'<i></i>'.repeat(r)}</span>`:''}</div><p>每 ${d} 個一組，有 ${q} 組${r?`，剩下 ${r} 個`:'，剛好分完'}。</p>`;
-const why=(n,d,q,r)=>`<p class="eq">${n}÷${d}＝${W(qr(q,r))}</p>`+dots(n,d,q,r)+(n>=20&&q>9?long(n,d):'')+`<p>${q<11?`想 ${d} 的乘法：${d}×${q}＝${d*q}${r?`，最接近 ${n} 又沒有超過，剩下 ${r}`:''}。`:chk(n,d,q,r)}${r?`餘數 ${r} 要比除數 ${d} 小。`:''}</p>`;
+/* 分組圖：分裝題每 d 個圈成一組；平分題（share）分成 d 份。剩下的用虛線框，數字小的才畫 */
+const dots=(n,d,q,r,share)=>{if(n>50||q<1||d>9)return'';const [g,e]=share?[d,q]:[q,d],t=share?`分成 ${d} 份，每份 ${q} 個`:`每 ${d} 個一組，有 ${q} 組`,z=r?`，剩下 ${r} 個`:'，剛好分完';
+  return `<div class="dots" role="img" aria-label="${t}${z}">${`<span>${'<i></i>'.repeat(e)}</span>`.repeat(g)}${r?`<span class="l">${'<i></i>'.repeat(r)}</span>`:''}</div><p>${t}${z}。</p>`};
+const why=(n,d,q,r,share)=>`<p class="eq">${n}÷${d}＝${W(qr(q,r))}</p>`+dots(n,d,q,r,share)+(n>=20&&q>9?long(n,d):'')+`<p>${q<11?`想 ${d} 的乘法：${d}×${q}＝${d*q}${r?`，最接近 ${n} 又沒有超過，剩下 ${r}`:''}。`:chk(n,d,q,r)}${r?`餘數 ${r} 要比除數 ${d} 小。`:''}</p>`;
 const tip=(d)=>`${d} 的乘法：${[1,2,3,4,5,6,7,8,9].map(i=>d*i).join('、')}`;
 const big=s=>`<p class="qw num">${s}</p>`,txt=s=>`<p class="qw s">${s}</p>`;
 /* 計算題 */
 const calc=(t,n,d)=>{const q=Math.floor(n/d),r=n%d,a=String(q),no0=a.length>2&&a[1]=='0'?a[0]+a[2]:0,sw=a.length==2&&a[0]!=a[1]&&a[1]!='0'?a[1]+a[0]:0;
   const bad=r?mix([qr(q-1,r+d),qr(q+1,r),qr(q,r+1<d?r+1:r-1||2),r!=q?qr(r,q):qr(q+1,1),...(q>9?[qr(q-10,r),qr(q+10,r)]:[])]):mix([q+1,q-1,...(q>9?[q+10,q-10]:[q+2])]);
   if(no0)bad.unshift(qr(+no0,r));else if(sw&&R(0,1))bad.unshift(qr(+sw,r));
-  return{t,k:`${n}/${d}`,ask:r?'商和餘數是多少？':'答案是多少？',body:big(`${n} ÷ ${d} ＝ ？`),o:opt(qr(q,r),bad,i=>r?[qr(q+i,r),qr(q+i+1,r)]:[q+i,q-i]),key:[q,r],two:t=='rem'||(t!='fact'),hint:tip(d),why:why(n,d,q,r)}};
+  return{t,k:`${n}/${d}`,ask:t=='rem'?'商和餘數是多少？':t=='fact'?'答案是多少？':'答案是多少？（可能有餘數）',body:big(`${n} ÷ ${d} ＝ ？`),o:opt(qr(q,r),bad,i=>r?[qr(q+i,r),qr(q+i+1,r)]:[q+i,q-i]),key:[q,r],two:t=='rem'||(t!='fact'),hint:tip(d),why:why(n,d,q,r)}};
 /* 應用題：[類型, 題目, 除數範圍, 商最大, 單位, 餘數單位]；每題數字都合理 */
 const WD=[
 ['ex','老師把 {n} 張貼紙平分給 {d} 個小朋友，每個人可以分到幾張？',2,9,60,'張'],
@@ -76,7 +77,7 @@ function word(lv){let w,d,q;do{w=P(WD);d=R(w[2],w[3]);q=lv=='up'?R(2,9):R(10,w[4
   const bad=w[0]=='re'?[f(q-1,r+d),...mix([f(q+1,r),f(r==q?q+2:r,r==q?r:q),f(q,r>1?r-1:r+1)])]:[...(ex?[]:[U?q:q+1]),...mix([ex||U?q+2:r==q?q+2:r,q-1||q+3,ex?q+1:q+3,...(q>9?[q+10]:[])])].map(x=>`${x} ${u}`);
   const s=w[1].replace('{n}',n).replace('{d}',d);
   return{t:'word',k:s,ask:'',body:txt(s),o:opt(A,bad,i=>w[0]=='re'?[f(q+1+i,r)]:[`${q+3+i} ${u}`]),hint:ex||w[0]=='re'?'想想看：是把全部平分，還是幾個裝一份？兩種都用除法。':U?'剩下的也要算進去喔！':'剩下不夠一份的，不能算。',
-    why:why(n,d,q,r)+(U?`<p>剩下的 ${r} 也要再多 1 ${u[0]=='個'?'個':u}，所以 ${q}＋1＝${q+1}。</p>`:w[0]=='dn'?`<p>剩下的 ${r} 不夠一份，不能算，所以最多 ${q} ${u}。</p>`:'')+`<p>答：${W(A)}</p>`}}
+    why:why(n,d,q,r,/平分|\{d\} (臺|天|瓶|小時)|正方形/.test(w[1]))+(U?`<p>剩下的 ${r} 也要再多 1 ${u[0]=='個'?'個':u}，所以 ${q}＋1＝${q+1}。</p>`:w[0]=='dn'?`<p>剩下的 ${r} 不夠一份，不能算，所以最多 ${q} ${u}。</p>`:'')+`<p>答：${W(A)}</p>`}}
 /* 兩步驟（加和除、減和除，分兩個算式寫） */
 const ST=[
 ()=>{const d=R(3,9),q=R(8,30),n=d*q,a=R(Math.floor(n/3),Math.ceil(n/2)),b=n-a;return[`姊姊有 ${a} 顆紅珠子和 ${b} 顆藍珠子，全部平分裝進 ${d} 個袋子，每袋裝幾顆？`,q,'顆',`${a}＋${b}＝${n}`,`${n}÷${d}＝${q}`]},

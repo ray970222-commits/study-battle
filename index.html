@@ -44,7 +44,7 @@ select{background:var(--bg);border:1px solid var(--line);min-height:48px;padding
 .rs{border-top:3px solid var(--ink);margin-top:18px;padding-top:12px}.rs h3{font-size:22px}.rs.no h3{color:var(--no)}.rs.yes h3{color:var(--yes)}.rs p{margin-top:6px}.eq{font-size:22px}.eq b{color:var(--link)}
 .long{display:block;max-width:100%;height:auto;margin:10px 0;font-size:20px}.long text{fill:var(--ink);text-anchor:middle;font-family:ui-monospace,Menlo,Consolas,monospace}.long .a{fill:var(--link);font-weight:700}.long .r{fill:var(--no);font-weight:700}.long path{fill:none;stroke:var(--ink);stroke-width:1.6}
 .pic{display:block;width:100%;max-width:420px;height:auto;margin:8px 0;background:var(--line)}.fight .ask+.pic{width:auto;height:min(26vh,190px)}#quiz>p:first-child{margin-bottom:16px}
-.dots{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.dots span{display:flex;flex-wrap:wrap;gap:3px;border:1.5px solid var(--sub);border-radius:8px;padding:5px;max-width:71px;align-content:flex-start}.dots i{width:10px;height:10px;border-radius:50%;background:var(--link)}.dots .l{border-style:dashed;border-color:var(--no)}.dots .l i{background:var(--no)}
+.dots{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.dots span{display:flex;flex-wrap:wrap;gap:3px;border:1.5px solid var(--sub);border-radius:8px;padding:5px;max-width:77px;align-content:flex-start}.dots i{width:10px;height:10px;border-radius:50%;background:var(--link)}.dots .l{border-style:dashed;border-color:var(--no)}.dots .l i{background:var(--no)}
 .idm{font-size:24px;font-weight:700}.ex b{color:var(--link)}details{margin-top:10px}summary{cursor:pointer;color:var(--link);min-height:44px;line-height:44px}details p{margin:0 0 6px}
 .ms{border-bottom:1px solid var(--line);padding:14px 0}.end{display:grid;gap:10px;margin-top:24px}
 .fight .ask{margin-top:6px;font-size:15px}.fight .qhd{font-size:14px}.fight .qhd button{min-height:32px}.fight .qw{font-size:34px}.fight .qw.s{font-size:19px;line-height:1.5;margin-top:4px}.fight .op{min-height:42px;margin-top:6px;padding:5px 10px;font-size:16px}.fight .ops .op{margin:0;font-size:18px}.fight .ops{gap:7px;margin-top:5px}.fight .ht{margin-top:2px;min-height:30px;font-size:14px}.fight .ht button{min-height:30px}
@@ -98,7 +98,9 @@ const b0=BQ();if(b0){b0.prefs.enabled=!!S.on;if(S.who&&window.BattleCharacters.l
 const save=()=>{const b=BQ();if(b){S.on=b.prefs.enabled?1:0;S.who=b.prefs.fighter}put('set',S)};
 let Q=null;
 const wrongs=()=>get('wrong-'+S.u,[]);
-const rnd=(k,n,s)=>{const u=U[S.u],c=S[S.u];if(c.scope=='wrong'){const L=mix(wrongs().filter(q=>k=='mix'||q.t==k));return L.slice(0,n)}
+const rnd=(k,n,s)=>{const u=U[S.u],c=S[S.u];if(c.scope=='wrong'){const L=mix(wrongs().filter(q=>k=='mix'||q.t==k));if(!BQ()?.prefs.enabled||!L.length&&!Q)return L.slice(0,n);
+    /* 對戰時錯題不夠，混入同題型的新題目，才不會一直出同一題 */
+    const T=Q?.T||[...new Set(L.map(q=>q.t))],o=L.slice(0,n);begin.T=T;while(o.length<n)o.push(u.make(P(T),'all'));return mix(o)}
   const K=u.kind.filter(x=>u.has(x,c.scope)).map(x=>x[0]),o=[];let last=Q?Q.l.slice(-12).map(q=>q.k):[],T=[];
   while(o.length<n){if(!T.length)T=mix(K);const t=k=='mix'?T.pop():k;let q,i=0;do q=u.make(t,c.scope);while(last.includes(q.k)&&i++<30);last.push(q.k);o.push(q)}return o};
 const prep=q=>({...q,p:mix([0,1,2,3]),pad:S.u=='m'&&S.key&&q.key?1:0,v:['',''],at:0,a:0});
@@ -115,7 +117,7 @@ function setup(){Q=null;BQ()?.destroy();document.documentElement.classList.toggl
   $('sc').onchange=e=>{c.scope=e.target.value;save();setup();$('sc').focus()};$('quiz').querySelector('.kd').onchange=e=>{c.kind=e.target.value;save()};
   $('quiz').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{S[b.dataset.set]=+b.dataset.v;save();const y=scrollY;setup();scrollTo(0,y)});$('go').onclick=begin}
 document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{S.u=b.dataset.u;save();setup()});
-function begin(){save();const k=S[S.u].kind,l=rnd(k,10);if(!l.length)return setup();Q={l:l.map(prep),i:0,n:l.length,ok:0,miss:[],k};const b=BQ();b?.destroy();
+function begin(){save();const k=S[S.u].kind,l=rnd(k,10);if(!l.length)return setup();Q={l:l.map(prep),i:0,n:l.length,ok:0,miss:[],k,T:begin.T};const b=BQ();b?.destroy();
   if(b?.prefs.enabled){b.limits=Object.fromEntries(Object.entries(LIMIT).map(([t,s])=>[t,s*(S.slow?2:1)]));b.startSession(l[0].t);b.warmResult?.();Q.fight=true;Q.n=1e9}$('hd').hidden=true;draw();scrollTo(0,0)}
 function draw(){const F=Q.fight&&BQ();if(F&&Q.l.length-Q.i<3){const m=rnd(Q.k,10);Q.l.push(...(m.length?m:Q.l.slice(0,10)).map(prep))}
   const q=Q.l[Q.i];if(!q)return end();const re=Q.i>=Q.n,prog=F?`第 ${Q.i+1} 題`:re?`再試一次，剩 ${Q.l.length-Q.i} 題`:`${Q.i+1}／${Q.n}`;
@@ -131,7 +133,7 @@ function draw(){const F=Q.fight&&BQ();if(F&&Q.l.length-Q.i<3){const m=rnd(Q.k,10
 function show(q){const f=i=>`<button data-at="${i}" aria-pressed="${q.at==i}" aria-label="${i?'餘數':q.two?'商':'答案'}">${q.v[i]||'　'}</button>`;$('ans').innerHTML=q.two?`<small>商</small>${f(0)}…${f(1)}<small>餘數</small>`:f(0);$('ans').querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{if(!q.a){q.at=+b.dataset.at;show(q)}})}
 function press(q,n){if(q.a)return;if(n=='ok'){if(!q.v[0])return;return done(q,+q.v[0]==q.key[0]&&+(q.v[1]||0)==q.key[1],null)}
   if(n=='t')q.at=1-q.at;else if(n=='x')q.v[q.at]=q.v[q.at].slice(0,-1);else if(q.v[q.at].length<4)q.v[q.at]+=n;show(q)}
-addEventListener('keydown',e=>{const q=Q?.l[Q.i];if(!q?.pad||q.a||e.ctrlKey||e.metaKey)return;const n=/^\d$/.test(e.key)?e.key:{Backspace:'x',Enter:'ok',Tab:q.two&&'t'}[e.key];if(n){e.preventDefault();press(q,n)}});
+addEventListener('keydown',e=>{if(e.repeat&&e.key=='Enter'&&Q)return e.preventDefault();const q=Q?.l[Q.i];if(!q?.pad||q.a||e.ctrlKey||e.metaKey)return;const n=/^\d$/.test(e.key)?e.key:{Backspace:'x',Enter:'ok',Tab:q.two&&'t'}[e.key];if(n){e.preventDefault();press(q,n)}});
 function done(q,ok,n,late){q.a=1;const F=Q.fight&&BQ(),bm=F&&bsafe(()=>F.onAnswer(ok,!!late)),re=q.re||Q.i>=Q.n;
   if(ok&&!q.re)Q.ok++;else if(ok&&F)Q.ok++;if(!ok&&!q.re)Q.miss.push(q);
   if(!q.re){const s=get('stat',{}),t=s[q.t]||[0,0];s[q.t]=[t[0]+(ok?1:0),t[1]+1];put('stat',s)}
@@ -148,7 +150,7 @@ function done(q,ok,n,late){q.a=1;const F=Q.fight&&BQ(),bm=F&&bsafe(()=>F.onAnswe
     $('nx').onclick=()=>fin?end(Q.i+1):next();$('nx').focus({preventScroll:true});scrollTo(0,0)}
   else{$('qr').innerHTML=bar(ok?'答對了':'答錯了')+`<div class="nx"><button class="btn main" id="nx">${Q.i+1>=Q.l.length?'看結果':'下一題'}</button></div>`;$('nx').onclick=next;$('nx').focus({preventScroll:true});$('nx').scrollIntoView({block:'nearest'})}}
 function end(n){n=Q.fight?n:Math.min(n??Q.n,Q.n);const fg=Q.fight,hd=fg&&bsafe(()=>BQ().resultCard(Q.ok,n))||'',ms=[...new Map(Q.miss.map(q=>[q.t+q.k,q])).values()];BQ()?.destroy();$('quiz').className='in';
-  $('quiz').innerHTML=`${hd||`<h1>${fg?'':'第一次就'}答對 ${Q.ok} 題</h1>`}<p style="margin-top:8px">這次做了 ${n} 題。${ms.length?'下面是答錯的題目，也收進「錯題」了。':'全部答對了！'}</p>${ms.map(q=>`<div class="ms">${q.u=='m'?q.body.replace('class="qw num"','class="eq"').replace('class="qw s"',''):''}${q.why}</div>`).join('')}<div class="end"><button class="btn main" id="ag">${fg?'再打一場':'再來 10 題'}</button><button class="btn" id="ch">換題型或範圍</button></div>`;
+  $('quiz').innerHTML=`${hd||`<h1>${fg?'':'第一次就'}答對 ${Q.ok} 題</h1>`}<p style="margin-top:8px">這次做了 ${n} 題。${ms.length?`下面是答錯的題目。${wrongs().length?'還沒重考答對的都在「錯題」裡。':'重考都答對了，很棒！'}`:'全部答對了！'}</p>${ms.map(q=>`<div class="ms">${q.u=='m'?q.body.replace('class="qw num"','class="eq"').replace('class="qw s"',''):q.t=='fill'?q.body.replace(/<span.*?<\/span>/,`<b>${q.o[0]}</b>`).replace('class="qw s"','class="ex"'):''}${q.why}</div>`).join('')}<div class="end"><button class="btn main" id="ag">${fg?'再打一場':'再來 10 題'}</button><button class="btn" id="ch">換題型或範圍</button></div>`;
   if(hd)bsafe(()=>BQ().playResult());Q=null;$('ag').onclick=begin;$('ch').onclick=()=>{setup();scrollTo(0,0)};scrollTo(0,0)}
 setup();
 window.__t={get Q(){return Q}};
