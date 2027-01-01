@@ -48,6 +48,29 @@ select{background:var(--bg);border:1px solid var(--line);min-height:48px;padding
 .fight .ans{margin-top:2px}.fight .ans button{height:38px}.fight .pad{margin-top:5px;gap:5px}.fight .pad button{min-height:40px}
 .fight .tight .qw{font-size:28px}.fight .tight .qw.s{font-size:17px;line-height:1.42}.fight .tight .ask{margin-top:3px}.fight .tight .op{min-height:38px;margin-top:4px;padding-block:3px;font-size:15px}.fight .tight .ops .op{margin:0;font-size:17px}
 #quiz.fight{padding-bottom:20px}#bmResult #nx{width:auto;min-height:40px}#quiz .bm-f-card{text-align:left}
+/* ---- 平板：直拿上下放大，橫拿左邊對戰、右邊答題。手機（含橫放的手機）不受影響 ---- */
+.set{display:grid}
+@media(min-width:700px) and (min-height:500px){
+.in{max-width:1060px;padding-inline:28px}#quiz .bm-fighter-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.set{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));column-gap:28px}#quiz .row>.btn{font-size:17px;min-height:52px}select{min-height:52px;font-size:18px}.nx .btn{min-height:62px;font-size:22px}
+#quiz.fight{max-width:none;padding:8px 20px 16px;height:100vh;height:100dvh;display:flex;flex-direction:column}
+.fight .qhd{font-size:17px;flex:none}.fight .qhd button{min-height:40px;padding-right:20px}.fight #bmHost{flex:none}
+#bmArena{height:42vh!important;height:42dvh!important}#quiz .bm-line{height:72px}#bmArena .bm-hud{font-size:17px}#bmArena .bm-hp-track{height:10px}#bmArena .bm-gem{width:74px}
+/* 角色跟著畫面放大，算法和對戰模組一樣，只是上限比較高 */
+#bmArena .bm-fighter{--w:clamp(190px,min(50cqh,37cqw),290px);width:calc(var(--w)*var(--size,1));height:calc(var(--w)*var(--size,1))}#bmArena .bm-fighter.left{left:calc(clamp(6px,3cqw,38px) + var(--w)*(1 - var(--size,1))/2)}#bmArena .bm-fighter.right{right:calc(clamp(6px,3cqw,38px) + var(--w)*(1 - var(--size,1))/2)}.bm-timer{height:34px}.bm-timer p{font-size:18px;line-height:34px;padding-inline:12px}#bmResult{font-size:22px;min-height:54px}#bmResult span{font-size:16px}#bmResult #nx{min-height:54px;padding-inline:34px;font-size:20px}
+.fight #qBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding-bottom:8px}.fight #qBody>*{flex:none}
+.fight .ask{font-size:20px;margin-top:10px}.fight .qw{font-size:58px;line-height:1.3}.fight .qw.s{font-size:28px;line-height:1.6}.fight .ht{font-size:19px;min-height:44px}.fight .ht button{min-height:44px}
+.fight .op{font-size:22px;min-height:66px;margin-top:10px;padding:8px 16px}.fight .ops{gap:12px;margin-top:8px}.fight .ops .op{font-size:28px;min-height:84px}
+.fight .ask+.pic{height:21vh;height:21dvh;width:auto;max-width:100%;align-self:flex-start;margin-block:10px 4px}
+.fight .ans{font-size:32px;margin-top:6px}.fight .ans button{width:130px;height:62px}.fight .ans small{font-size:18px}.fight .pad{gap:10px;margin-top:12px}.fight .pad button{min-height:64px;font-size:28px}.fight .pad .w,.fight .pad .go{font-size:22px}
+.fight .rs{font-size:20px;margin-top:14px}.fight .rs h3{font-size:26px}.eq{font-size:28px}.idm{font-size:32px}.fight .done .op:not(.ok):not(.bad){display:none}
+#quiz.fight .done .ops .op{min-height:60px}#bmArena .bm-btag{margin-top:12px}.long{zoom:1.1}}
+@media(min-width:900px) and (min-height:500px) and (orientation:landscape){
+.in{max-width:1240px}header .in{display:flex;align-items:flex-end;gap:40px;padding-top:14px}header h1{padding-bottom:14px;flex:none}.sub{flex:1;margin-top:0}#quiz{padding-top:14px}#quiz .bm-f-card img,#quiz .bm-f-card canvas{max-height:none}
+#quiz.fight{max-width:1500px;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1.22fr) minmax(0,1fr);column-gap:26px;padding:6px 24px 14px}
+.fight .qhd{grid-column:1/-1}#bmArena{height:min(calc(100vh - 142px),46vw)!important;height:min(calc(100dvh - 142px),46vw)!important}.fight .bm-wrap{margin:0}
+.fight .ask{margin-top:2px}.fight .ask+.pic{height:auto;width:100%;max-width:min(100%,58vh)}
+.fight .ops .op{min-height:92px}.fight .qw~.ops .op{min-height:118px}.res{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:36px;align-items:start}.side{display:flex;flex-direction:column}.side .end{order:1;margin-top:14px}.side .ms{order:2}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -93,7 +116,7 @@ function idiom(t,s){const L=CY.list.filter(x=>(s=='all'||x.hard==(s=='hard'))&&(
 const S=Object.assign({u:'m',slow:0,key:0,m:{scope:'all',kind:'mix'},c:{scope:'all',kind:'mix'},on:1},get('set',{}));
 const b0=BQ();if(b0){b0.prefs.enabled=true;/* 固定對戰，不提供純文字測驗 */if(S.who&&window.BattleCharacters.list.some(c=>c.id==S.who&&c.role=='player'))b0.prefs.fighter=S.who}
 const save=()=>{const b=BQ();if(b){S.who=b.prefs.fighter}put('set',S)};
-let Q=null;
+let Q=null;const TAB=matchMedia('(min-width:700px) and (min-height:500px)');/* 平板的對戰畫面高度由樣式決定 */
 const wrongs=()=>get('wrong-'+S.u,[]);
 const rnd=(k,n,s)=>{const u=U[S.u],c=S[S.u];if(c.scope=='wrong'){const L=mix(wrongs().filter(q=>k=='mix'||q.t==k));if(!BQ()?.prefs.enabled||!L.length&&!Q)return L.slice(0,n);
     /* 對戰時錯題不夠，混入同題型的新題目，才不會一直出同一題 */
@@ -106,8 +129,8 @@ function setup(){Q=null;BQ()?.destroy();document.documentElement.classList.toggl
   const none=c.scope=='wrong'&&!W.length,two=(id,a,b,v)=>`<div class="row" role="radiogroup" aria-labelledby="${id}"><button class="btn" role="radio" data-set="${id}" data-v="0" aria-checked="${!v}">${a}</button><button class="btn" role="radio" data-set="${id}" data-v="1" aria-checked="${!!v}">${b}</button></div>`;
   $('quiz').className='in';
   $('quiz').innerHTML=`<p>${on?'打倒兩隻 BOSS 就過關。答得越快，招式越強。答錯的題目等一下會再考一次。':'一次 10 題，不限時間。答錯的最後會再考一次。'}</p>${BQ()?BQ().renderSetupMarkup():''}
-  <label class="lb" for="sc">範圍</label><select id="sc">${u.scope.map(s=>`<option value="${s[0]}"${s[0]==c.scope?' selected':''}>${s[1]}${s[0]=='wrong'?`（${W.length} 題）`:''}</option>`).join('')}</select>${none?'<p style="margin-top:8px;color:var(--sub)">目前沒有錯題，先選別的範圍。</p>':''}
-  ${S.u=='m'?`<p class="lb" id="key">計算題怎麼作答</p>${two('key','四個答案選一個','自己按數字',S.key)}`:''}${on?`<p class="lb" id="slow">作答時間</p>${two('slow','一般','慢慢來（兩倍時間）',S.slow)}`:''}
+  <div class="set"><div><label class="lb" for="sc">範圍</label><select id="sc">${u.scope.map(s=>`<option value="${s[0]}"${s[0]==c.scope?' selected':''}>${s[1]}${s[0]=='wrong'?`（${W.length} 題）`:''}</option>`).join('')}</select>${none?'<p style="margin-top:8px;color:var(--sub)">目前沒有錯題，先選別的範圍。</p>':''}</div>
+  ${S.u=='m'?`<div><p class="lb" id="key">計算題怎麼作答</p>${two('key','四個答案選一個','自己按數字',S.key)}</div>`:''}${on?`<div><p class="lb" id="slow">作答時間</p>${two('slow','一般','慢慢來（兩倍時間）',S.slow)}</div>`:''}</div>
   <div class="nx"><button class="btn main" id="go"${none?' disabled style="opacity:.4"':''}>${on?'開始對戰':'開始'}</button></div>`;
   $('quiz').querySelector('[data-bm-on]')?.parentElement.remove();
   BQ()?.bindSetup($('quiz'),()=>{save();setup()});
@@ -125,13 +148,13 @@ function draw(){const F=Q.fight&&BQ();if(F&&Q.l.length-Q.i<3){const m=rnd(Q.k,10
   $('qh').onclick=()=>{q.hinted=1;$('ht').textContent=q.hint};
   $('qBody').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(!q.a)done(q,b.dataset.o==0,+b.dataset.o)});
   if(q.pad){show(q);$('pad').onclick=e=>{const b=e.target.closest('[data-n]');if(b)press(q,b.dataset.n)}}
-  if(F){bsafe(()=>F.mountInto($('bmHost'),q.t));bsafe(()=>F.showResult(''));bsafe(()=>F.fit($('qBody'),false));bsafe(()=>F.startQuestionTimer(q.t,()=>{if(Q&&!q.a&&Q.l[Q.i]==q)done(q,false,null,true)}))}}
+  if(F){bsafe(()=>F.mountInto($('bmHost'),q.t));bsafe(()=>F.showResult(''));if(!TAB.matches)bsafe(()=>F.fit($('qBody'),false));$('qBody').classList.remove('done');bsafe(()=>F.startQuestionTimer(q.t,()=>{if(Q&&!q.a&&Q.l[Q.i]==q)done(q,false,null,true)}))}}
 /* 數字鍵盤：會有餘數的題型有商、餘數兩格，沒有餘數可以空著 */
 function show(q){const f=i=>`<button data-at="${i}" aria-pressed="${q.at==i}" aria-label="${i?'餘數':q.two?'商':'答案'}">${q.v[i]||'　'}</button>`;$('ans').innerHTML=q.two?`<small>商</small>${f(0)}…${f(1)}<small>餘數</small>`:f(0);$('ans').querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{if(!q.a){q.at=+b.dataset.at;show(q)}})}
 function press(q,n){if(q.a)return;if(n=='ok'){if(!q.v[0])return;return done(q,+q.v[0]==q.key[0]&&+(q.v[1]||0)==q.key[1],null)}
   if(n=='t')q.at=1-q.at;else if(n=='x')q.v[q.at]=q.v[q.at].slice(0,-1);else if(q.v[q.at].length<4)q.v[q.at]+=n;show(q)}
 addEventListener('keydown',e=>{if(e.repeat&&e.key=='Enter'&&Q)return e.preventDefault();const q=Q?.l[Q.i];if(!q?.pad||q.a||e.ctrlKey||e.metaKey)return;const n=/^\d$/.test(e.key)?e.key:{Backspace:'x',Enter:'ok',Tab:q.two&&'t'}[e.key];if(n){e.preventDefault();press(q,n)}});
-function done(q,ok,n,late){q.a=1;const F=Q.fight&&BQ(),bm=F&&bsafe(()=>F.onAnswer(ok,!!late)),re=q.re||Q.i>=Q.n;
+function done(q,ok,n,late){q.a=1;$('qBody').classList.add('done');$('qBody').scrollTop=0;const F=Q.fight&&BQ(),bm=F&&bsafe(()=>F.onAnswer(ok,!!late)),re=q.re||Q.i>=Q.n;
   if(ok&&!q.re)Q.ok++;else if(ok&&F)Q.ok++;if(!ok&&!q.re)Q.miss.push(q);
   if(!q.re){const s=get('stat',{}),t=s[q.t]||[0,0];s[q.t]=[t[0]+(ok?1:0),t[1]+1];put('stat',s)}
   const raw=({u,t,k,ask,body,o,key,two,hint,why,one,w,ow})=>({u,t,k,ask,body,o,key,two,hint,why,one,w,ow}),id=q.t+q.k,W=wrongs().filter(x=>x.t+x.k!=id);
@@ -142,12 +165,12 @@ function done(q,ok,n,late){q.a=1;const F=Q.fight&&BQ(),bm=F&&bsafe(()=>F.onAnswe
   const h=(q.pad&&!ok&&q.v[0]?`<p>你寫的是 ${q.v[0]}${+q.v[1]?'…'+q.v[1]:''}</p>`:'')+q.why,bar=q=>`<div class="rs ${ok?'yes':'no'}"><h3>${q}</h3>${h}</div>`;
   const next=()=>{Q.i++;draw();scrollTo(0,0)};
   if(F){const fin=bsafe(()=>F.isBattleEnded()),bt=bsafe(()=>F.between),nb=`<button class="btn main" id="nx">${fin?'看結果':bt?'迎戰最終 BOSS':'下一題'}</button>`;
-    bsafe(()=>F.showResult(`<div>${ok?bt?`打倒${F.foe?.name||'第一隻 BOSS'}了`:'答對了':late?'時間到':'答錯了'}<span>解說在下面</span></div>${nb}`));
+    bsafe(()=>F.showResult(`<div>${ok?bt?`打倒${F.foe?.name||'第一隻 BOSS'}了`:'答對了':late?'時間到':'答錯了'}<span>${matchMedia('(min-width:900px) and (min-height:500px) and (orientation:landscape)').matches?'解說在右邊':'解說在下面'}</span></div>${nb}`));
     $('qr').innerHTML=bar(ok?bm?.moveName?`答對了！使出「${bm.moveName}」`:'答對了':late?'時間到':'答錯了');if(!$('nx'))$('qr').insertAdjacentHTML('beforeend',`<div class="nx">${nb}</div>`);
     $('nx').onclick=()=>fin?end(Q.i+1):next();$('nx').focus({preventScroll:true});scrollTo(0,0)}
   else{$('qr').innerHTML=bar(ok?'答對了':'答錯了')+`<div class="nx"><button class="btn main" id="nx">${Q.i+1>=Q.l.length?'看結果':'下一題'}</button></div>`;$('nx').onclick=next;$('nx').focus({preventScroll:true});$('nx').scrollIntoView({block:'nearest'})}}
-function end(n){n=Q.fight?n:Math.min(n??Q.n,Q.n);const fg=Q.fight,hd=fg&&bsafe(()=>BQ().resultCard(Q.ok,n))||'',ms=[...new Map(Q.miss.map(q=>[q.t+q.k,q])).values()];BQ()?.destroy();$('quiz').className='in';
-  $('quiz').innerHTML=`${hd||`<h1>${fg?'':'第一次就'}答對 ${Q.ok} 題</h1>`}<p style="margin-top:8px">這次做了 ${n} 題。${ms.length?`下面是答錯的題目。${wrongs().length?'還沒重考答對的都在「錯題」裡。':'重考都答對了，很棒！'}`:'全部答對了！'}</p>${ms.map(q=>`<div class="ms">${q.u=='m'?q.body.replace('class="qw num"','class="eq"').replace('class="qw s"',''):q.t=='fill'?q.body.replace(/<span.*?<\/span>/,`<b>${q.o[0]}</b>`).replace('class="qw s"','class="ex"'):''}${q.why}</div>`).join('')}<div class="end"><button class="btn main" id="ag">${fg?'再打一場':'再來 10 題'}</button><button class="btn" id="ch">換範圍或設定</button></div>`;
+function end(n){n=Q.fight?n:Math.min(n??Q.n,Q.n);const fg=Q.fight,hd=fg&&bsafe(()=>BQ().resultCard(Q.ok,n))||'',ms=[...new Map(Q.miss.map(q=>[q.t+q.k,q])).values()];BQ()?.destroy();$('quiz').className=hd?'in res':'in';
+  $('quiz').innerHTML=`${hd||`<h1>${fg?'':'第一次就'}答對 ${Q.ok} 題</h1>`}<div class="side"><p style="margin-top:8px">這次做了 ${n} 題。${ms.length?`下面是答錯的題目。${wrongs().length?'還沒重考答對的都在「錯題」裡。':'重考都答對了，很棒！'}`:'全部答對了！'}</p>${ms.map(q=>`<div class="ms">${q.u=='m'?q.body.replace('class="qw num"','class="eq"').replace('class="qw s"',''):q.t=='fill'?q.body.replace(/<span.*?<\/span>/,`<b>${q.o[0]}</b>`).replace('class="qw s"','class="ex"'):''}${q.why}</div>`).join('')}<div class="end"><button class="btn main" id="ag">${fg?'再打一場':'再來 10 題'}</button><button class="btn" id="ch">換範圍或設定</button></div></div>`;
   if(hd)bsafe(()=>BQ().playResult());Q=null;$('ag').onclick=begin;$('ch').onclick=()=>{setup();scrollTo(0,0)};scrollTo(0,0)}
 setup();
 window.__t={get Q(){return Q}};
