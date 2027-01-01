@@ -1,0 +1,39 @@
+/*
+ * 對齊 battle-vfx.css 的圖層：
+ *   0  這個背景（底圖、動態場景、遠景粒子、暗角都在裡面）
+ *   5  招式特效後層    10 角色
+ *   12 近景粒子（雨、火星飄在角色前面）
+ *   15 環境色疊層      25 招式特效前層
+ * 戰場元素本身要有 position: relative
+ */
+.stage-bg-root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.stage-bg-image {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  will-change: transform;
+}
+.stage-bg-scene,
+.stage-bg-canvas,
+.stage-bg-front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.stage-bg-scene { transition: opacity 0.35s ease; }
+.stage-bg-front { z-index: 12; }
+
+.stage-bg-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 52%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.34) 100%);
+}

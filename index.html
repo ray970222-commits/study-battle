@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>對戰教室</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="對戰教室">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="battle_assets/stage_bg/battle-stage-bg.css">
+<link rel="stylesheet" href="battle_assets/battle_mode.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12151c);--ink:light-dark(#171c28,#eef0f5);--sub:light-dark(#566074,#a6afc1);--line:light-dark(#d3d8e2,#343b4b);--solid:#1d4fb8;--link:light-dark(#1d4fb8,#9dbcff);--no:light-dark(#b3261e,#ff9a8f);--yes:light-dark(#18703f,#7fd8a2);--main:var(--link);--surface:var(--bg)}
+:root.c{--solid:#b02a30;--link:light-dark(#a8232a,#ffa39c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.15}h2{font-size:20px}
+button,select{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit;touch-action:manipulation}
+:focus-visible{outline:3px solid #e8a400;outline-offset:2px}[hidden]{display:none!important}
+.in{max-width:760px;margin:0 auto;padding-inline:20px}#quiz{padding-block:20px 40px}
+header{background:var(--solid);color:#fff}header .in{padding-top:20px}
+.sub{display:flex;gap:6px;margin-top:16px}.sub button{flex:1;padding:10px 14px;font-weight:700;font-size:20px;line-height:1.3;border-radius:8px 8px 0 0;background:rgb(0 0 0/.22)}
+.sub small{display:block;font-weight:400;font-size:14px}.sub [aria-selected=true]{background:var(--bg);color:var(--link)}
+.btn{min-height:44px;padding:8px 18px;border:1px solid currentColor;font-weight:700;text-align:center}.btn.main{background:var(--solid);border-color:var(--solid);color:#fff}
+fieldset{border:0;padding:0;margin:26px 0 0}legend,.lb{font-weight:700;font-size:19px;padding:0;display:block}.lb{margin-top:26px}
+#quiz .row{display:flex;gap:8px;margin-top:8px}#quiz .row>.btn{flex:1 1 0;padding:8px 6px;font-size:15px;line-height:1.35;border-color:var(--line)}#quiz .row>[aria-checked=true]{background:var(--solid);border-color:var(--solid);color:#fff}
+.kd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));column-gap:36px;margin-top:8px;border-top:3px solid var(--ink)}
+.kd label{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:0 10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.kd input{width:20px;height:20px;margin:4px 0 0;accent-color:var(--solid)}
+.kd b{display:block;line-height:1.5}.kd small,.kd em{color:var(--sub);font-size:14px;font-style:normal;display:block;line-height:1.5}.kd .off{color:var(--sub);cursor:default}
+select{background:var(--bg);border:1px solid var(--line);min-height:48px;padding:0 10px;width:100%;margin-top:8px}
+.nx{position:sticky;bottom:0;background:var(--bg);padding:10px 0 14px;margin-top:10px;z-index:2}.nx .btn{width:100%;min-height:52px;font-size:18px}
+.qhd{display:flex;justify-content:space-between;align-items:center;color:var(--sub);font-size:15px}.qhd button{min-height:44px;color:var(--link)}
+.qbar{height:6px;background:var(--line)}.qbar i{display:block;height:100%;background:var(--solid)}
+.ask{color:var(--sub);margin-top:16px}.qw{font-size:clamp(32px,10vw,46px);font-weight:700;line-height:1.35;margin-top:2px;white-space:nowrap}.qw.s{font-size:22px;font-weight:400;line-height:1.65;white-space:normal;text-wrap:pretty}.qw.w{letter-spacing:.06em}
+.gap{display:inline-block;width:4.3em;border-bottom:3px solid var(--link);text-align:center;line-height:1.25}.gap.one{width:1.3em}.gap.on{width:auto;color:var(--link);font-weight:700}
+.ht{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:15px;color:var(--sub);min-height:36px;line-height:1.4}.ht button{color:var(--link);min-height:36px;text-decoration:underline;text-underline-offset:4px;flex:none}
+.op{display:block;width:100%;min-height:52px;border:1px solid var(--sub);padding:8px 12px;margin-top:10px;font-size:19px;line-height:1.4}.ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.ops .op{margin:0;text-align:center;font-weight:700}
+.op.ok{background:#18703f;border-color:#18703f;color:#fff}.op.bad{background:#b3261e;border-color:#b3261e;color:#fff}
+.ans{display:flex;align-items:center;justify-content:center;gap:10px;font-size:24px;margin-top:8px}.ans button{width:92px;height:46px;border:2px solid var(--line);text-align:center;font-weight:700}.ans button[aria-pressed=true]{border-color:var(--link)}.ans small{font-size:14px;color:var(--sub)}
+.pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}.pad button{min-height:46px;border:1px solid var(--sub);text-align:center;font-size:21px;font-weight:700}.pad .w{grid-column:span 2;font-size:17px}.pad .go{grid-column:span 4;background:var(--solid);border-color:var(--solid);color:#fff;font-size:18px}
+.rs{border-top:3px solid var(--ink);margin-top:18px;padding-top:12px}.rs h3{font-size:22px}.rs.no h3{color:var(--no)}.rs.yes h3{color:var(--yes)}.rs p{margin-top:6px}.eq{font-size:22px}.eq b{color:var(--link)}
+.long{display:block;max-width:100%;height:auto;margin:10px 0;font-size:20px}.long text{fill:var(--ink);text-anchor:middle;font-family:ui-monospace,Menlo,Consolas,monospace}.long .a{fill:var(--link);font-weight:700}.long .r{fill:var(--no);font-weight:700}.long path{fill:none;stroke:var(--ink);stroke-width:1.6}
+.pic{display:block;width:100%;max-width:420px;height:auto;margin:8px 0;background:var(--line)}.fight .ask+.pic{width:auto;height:min(26vh,190px)}#quiz>p:first-child{margin-bottom:16px}
+.dots{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.dots span{display:flex;flex-wrap:wrap;gap:3px;border:1.5px solid var(--sub);border-radius:8px;padding:5px;max-width:71px;align-content:flex-start}.dots i{width:10px;height:10px;border-radius:50%;background:var(--link)}.dots .l{border-style:dashed;border-color:var(--no)}.dots .l i{background:var(--no)}
+.idm{font-size:24px;font-weight:700}.ex b{color:var(--link)}details{margin-top:10px}summary{cursor:pointer;color:var(--link);min-height:44px;line-height:44px}details p{margin:0 0 6px}
+.ms{border-bottom:1px solid var(--line);padding:14px 0}.end{display:grid;gap:10px;margin-top:24px}
+.fight .ask{margin-top:6px;font-size:15px}.fight .qhd{font-size:14px}.fight .qhd button{min-height:32px}.fight .qw{font-size:34px}.fight .qw.s{font-size:19px;line-height:1.5;margin-top:4px}.fight .op{min-height:42px;margin-top:6px;padding:5px 10px;font-size:16px}.fight .ops .op{margin:0;font-size:18px}.fight .ops{gap:7px;margin-top:5px}.fight .ht{margin-top:2px;min-height:30px;font-size:14px}.fight .ht button{min-height:30px}
+.fight .ans{margin-top:2px}.fight .ans button{height:38px}.fight .pad{margin-top:5px;gap:5px}.fight .pad button{min-height:40px}
+.fight .tight .qw{font-size:28px}.fight .tight .qw.s{font-size:17px;line-height:1.42}.fight .tight .ask{margin-top:3px}.fight .tight .op{min-height:38px;margin-top:4px;padding-block:3px;font-size:15px}.fight .tight .ops .op{margin:0;font-size:17px}
+#quiz.fight{padding-bottom:20px}#bmResult #nx{width:auto;min-height:40px}#quiz .bm-f-card{text-align:left}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="hd"><div class="in"><h1>對戰教室</h1><div class="sub" role="tablist"><button role="tab" id="tm" data-u="m">數學<small>三年級除法</small></button><button role="tab" id="tc" data-u="c">國語<small>實用成語</small></button></div></div></header>
+<main class="in" id="quiz"></main>
+<script>window.BATTLE_CACHE='battle:'+new URL('./',location.href).href</script>
+<script src="idioms.js"></script>
+<script src="art.js"></script>
+<script src="math.js"></script>
+<script src="battle_assets/battle_vfx.js"></script>
+<script src="battle_assets/battle_aura.js"></script>
+<script src="battle_assets/characters.js"></script>
+<script src="battle_assets/battle_mode.js"></script>
+<script type="module">import {BattleStageBG,ARENAS} from './battle_assets/stage_bg/battle-stage-bg.js';window.BattleStageBG=BattleStageBG;window.STAGE_ARENAS=ARENAS;window.battleQuiz?.initStageBgIfReady()</script>
+<script>
+{
+const $=i=>document.getElementById(i),{mix,P}=MATH,BQ=()=>window.battleQuiz;
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('sb-'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('sb-'+k,JSON.stringify(v))}catch{}};
+/* 對戰畫面出錯時記下來就好，題目照常走 */
+const bsafe=f=>{try{return f()}catch(e){console.error(e)}};
+/* 每種題型的對戰秒數 */
+const LIMIT={fact:12,rem:25,blank:20,idea:25,two:45,three:60,est:25,word:45,step:75,guess:20,fill:25,pick:20,sense:20,char:15};
+/* 有插圖的成語：答完會看到圖；有 8 張以上就多一種「看圖猜成語」 */
+const AW=Object.keys(ART).filter(w=>CY.by[w]),pic=w=>ART[w]?`<img class="pic" src="art/img/${ART[w]}.webp" width="640" height="480" alt="">`:'';
+/* 科目：之後要加單元，照這個格式加一筆 */
+const U={
+ m:{kind:MATH.KIND,scope:[['all','三年級全部'],['up','三上：九九範圍、餘數、奇數偶數'],['dn','三下：二、三位數除以一位數'],['wrong','錯題']],has:(k,s)=>s=='all'||k[3].split(' ').includes(s),make:(t,s)=>MATH.make(t,s)},
+ c:{kind:[...(AW.length>7?[['guess','看圖猜成語',`目前有 ${AW.length} 張圖`]]:[]),['fill','句子填成語','看句子的情境，選最適合的成語'],['pick','看意思選成語','「想趕快回家的心情」是哪一個？'],['sense','看成語選意思','「守株待兔」是什麼意思？'],['char','選對的字','容易寫錯的字，例如 一＿作氣']],scope:[['all',`全部 ${CY.list.length} 個成語`],['easy','常用成語'],['hard','進階成語'],['wrong','錯題']],has:(k,s)=>k[0]!='guess'||s=='all'||AW.some(w=>CY.by[w].hard==(s=='hard')),make:(t,s)=>idiom(t,s)}};
+/* 成語出題：每種題型照洗牌順序出，全部出過一輪才會重複。同一個成語的不同例句分開算 */
+const bag={};
+function idiom(t,s){const L=CY.list.filter(x=>(s=='all'||x.hard==(s=='hard'))&&(t!='guess'||ART[x.w])),B=bag[t+s]?.length?bag[t+s]:(bag[t+s]=mix(t=='fill'?L.flatMap(x=>x.s.map((_,i)=>[x.w,i])):L.map(x=>[x.w,0])));const [w,i]=B.pop(),x=CY.by[w];
+  const far=n=>{const o=mix(x.d).slice(0,1);for(const y of mix(CY.list))if(o.length<n&&y.w!=w&&!o.includes(y.w)&&!CY.alike[w]?.has(y.w)&&!o.some(z=>CY.alike[z]?.has(y.w)))o.push(y.w);return o};
+  const q={u:'c',t,w,k:w+i},ex=(x,j)=>x.s[j].replace('＿＿',`<b>${x.w}</b>`),js=x.s.map((_,j)=>j).filter(j=>t!='fill'||j!=i);
+  if(t=='fill'){q.ask='空格要放哪個成語？';q.body=`<p class="qw s">${x.s[i].replace('＿＿','<span class="gap" id="gap">　</span>')}</p>`;q.o=[w,...x.d];q.hint='意思：'+x.m}
+  if(t=='guess'){q.ask='這張圖是哪個成語？';q.body=pic(w);q.o=[w,...far(3)];q.hint='意思：'+x.m}
+  if(t=='pick'){q.ask='哪個成語是這個意思？';q.body=`<p class="qw s">${x.m}</p>`;q.o=[w,...far(3)];q.hint=`有一個字是「${w[MATH.R(0,3)]}」`}
+  if(t=='sense'){q.ask='這個成語是什麼意思？';q.body=`<p class="qw w">${w}</p>`;q.ow=[w,...far(3)];q.o=q.ow.map(y=>CY.by[y].m);q.one=1;q.hint=x.s[0].replace('＿＿',w)}
+  if(t=='char'){q.ask='空格是哪個字？';q.body=`<p class="qw w">${w.replace(x.c,'<span class="gap one" id="gap">　</span>')}</p>`;q.o=[x.c,...x.x];q.hint='意思：'+x.m}
+  q.why=`${t=='guess'?'':pic(w)}<p class="idm">${w}</p><p>${x.m}</p>${js.map(j=>`<p class="ex">例：${ex(x,j)}</p>`).join('')}`;
+  const oth=t=='char'?[]:(q.ow||q.o).slice(1);if(oth.length)q.why+=`<details><summary>其他三個成語的意思</summary>${oth.map(y=>`<p><b>${y}</b>：${CY.by[y].m}</p>`).join('')}</details>`;
+  return q}
+const S=Object.assign({u:'m',slow:0,key:0,m:{scope:'all',kind:'mix'},c:{scope:'all',kind:'mix'},on:1},get('set',{}));
+const b0=BQ();if(b0){b0.prefs.enabled=!!S.on;if(S.who&&window.BattleCharacters.list.some(c=>c.id==S.who&&c.role=='player'))b0.prefs.fighter=S.who}
+const save=()=>{const b=BQ();if(b){S.on=b.prefs.enabled?1:0;S.who=b.prefs.fighter}put('set',S)};
+let Q=null;
+const wrongs=()=>get('wrong-'+S.u,[]);
+const rnd=(k,n,s)=>{const u=U[S.u],c=S[S.u];if(c.scope=='wrong'){const L=mix(wrongs().filter(q=>k=='mix'||q.t==k));return L.slice(0,n)}
+  const K=u.kind.filter(x=>u.has(x,c.scope)).map(x=>x[0]),o=[];let last=Q?Q.l.slice(-12).map(q=>q.k):[],T=[];
+  while(o.length<n){if(!T.length)T=mix(K);const t=k=='mix'?T.pop():k;let q,i=0;do q=u.make(t,c.scope);while(last.includes(q.k)&&i++<30);last.push(q.k);o.push(q)}return o};
+const prep=q=>({...q,p:mix([0,1,2,3]),pad:S.u=='m'&&S.key&&q.key?1:0,v:['',''],at:0,a:0});
+function setup(){Q=null;BQ()?.destroy();document.documentElement.classList.toggle('c',S.u=='c');$('hd').hidden=false;document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-selected',b.dataset.u==S.u));
+  const u=U[S.u],c=S[S.u],W=wrongs(),on=!!BQ()?.prefs.enabled,ok=k=>c.scope=='wrong'?W.some(q=>q.t==k[0]):u.has(k,c.scope);if(c.kind!='mix'&&!ok(u.kind.find(k=>k[0]==c.kind)||[]))c.kind='mix';
+  const none=c.scope=='wrong'&&!W.length,st=get('stat',{}),two=(id,a,b,v)=>`<div class="row" role="radiogroup" aria-labelledby="${id}"><button class="btn" role="radio" data-set="${id}" data-v="0" aria-checked="${!v}">${a}</button><button class="btn" role="radio" data-set="${id}" data-v="1" aria-checked="${!!v}">${b}</button></div>`;
+  $('quiz').className='in';
+  $('quiz').innerHTML=`<p>${on?'打倒兩隻 BOSS 就過關。答得越快，招式越強。答錯的題目等一下會再考一次。':'一次 10 題，不限時間。答錯的最後會再考一次。'}</p>${BQ()?BQ().renderSetupMarkup():''}
+  <label class="lb" for="sc">範圍</label><select id="sc">${u.scope.map(s=>`<option value="${s[0]}"${s[0]==c.scope?' selected':''}>${s[1]}${s[0]=='wrong'?`（${W.length} 題）`:''}</option>`).join('')}</select>${none?'<p style="margin-top:8px;color:var(--sub)">目前沒有錯題，先選別的範圍。</p>':''}
+  <fieldset><legend>題型</legend><div class="kd">${[['mix','綜合練習','每種題型輪流出'],...u.kind].map(k=>{const y=k[0]=='mix'?!none:ok(k),z=st[k[0]];return `<label class="${y?'':'off'}"><input type="radio" name="qk" value="${k[0]}"${k[0]==c.kind?' checked':''}${y?'':' disabled'}><span><b>${k[1]}</b><small>${y?k[2]:'這個範圍沒有這種題目'}</small></span><em>${z?`答對 ${z[0]}／${z[1]}`:''}</em></label>`}).join('')}</div></fieldset>
+  ${S.u=='m'?`<p class="lb" id="key">計算題怎麼作答</p>${two('key','四個答案選一個','自己按數字',S.key)}`:''}${on?`<p class="lb" id="slow">作答時間</p>${two('slow','一般','慢慢來（兩倍時間）',S.slow)}`:''}
+  <div class="nx"><button class="btn main" id="go"${none?' disabled style="opacity:.4"':''}>${on?'開始對戰':'開始'}</button></div>`;
+  BQ()?.bindSetup($('quiz'),()=>{save();setup()});
+  $('sc').onchange=e=>{c.scope=e.target.value;save();setup();$('sc').focus()};$('quiz').querySelector('.kd').onchange=e=>{c.kind=e.target.value;save()};
+  $('quiz').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{S[b.dataset.set]=+b.dataset.v;save();const y=scrollY;setup();scrollTo(0,y)});$('go').onclick=begin}
+document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{S.u=b.dataset.u;save();setup()});
+function begin(){save();const k=S[S.u].kind,l=rnd(k,10);if(!l.length)return setup();Q={l:l.map(prep),i:0,n:l.length,ok:0,miss:[],k};const b=BQ();b?.destroy();
+  if(b?.prefs.enabled){b.limits=Object.fromEntries(Object.entries(LIMIT).map(([t,s])=>[t,s*(S.slow?2:1)]));b.startSession(l[0].t);b.warmResult?.();Q.fight=true;Q.n=1e9}$('hd').hidden=true;draw();scrollTo(0,0)}
+function draw(){const F=Q.fight&&BQ();if(F&&Q.l.length-Q.i<3){const m=rnd(Q.k,10);Q.l.push(...(m.length?m:Q.l.slice(0,10)).map(prep))}
+  const q=Q.l[Q.i];if(!q)return end();const re=Q.i>=Q.n,prog=F?`第 ${Q.i+1} 題`:re?`再試一次，剩 ${Q.l.length-Q.i} 題`:`${Q.i+1}／${Q.n}`;
+  const inner=`${q.ask?`<p class="ask">${q.ask}</p>`:''}${q.body}${q.pad?`<div class="ans" id="ans"></div>`:''}<div class="ht" id="ht"><button id="qh">提示</button></div>${q.pad?`<div class="pad" id="pad">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button class="w" data-n="x">刪除</button>${q.two?'<button class="w" data-n="t">換格</button>':''}<button class="go"${q.two?'':' style="grid-column:span 6"'} data-n="ok">對答案</button></div>`:`<div class="${q.one?'':'ops'}">${q.p.map(j=>`<button class="op" data-o="${j}">${q.o[j]}</button>`).join('')}</div>`}<div id="qr" aria-live="polite"></div>`;
+  $('quiz').classList.toggle('fight',!!F);
+  if(F&&$('bmWrap')&&$('qBody')){$('qProg').textContent=prog;$('qBody').innerHTML=inner}else $('quiz').innerHTML=`<div class="qhd"><button id="qx">結束</button><span id="qProg">${prog}</span></div>${F?'':`<div class="qbar"><i style="width:${re?100:Q.i/Q.n*100}%"></i></div>`}<div id="bmHost"></div><div id="qBody">${inner}</div>`;
+  $('qx').onclick=()=>{const n=Q.l.slice(0,Q.i+1).filter(x=>x.a).length;n?end(n):(setup(),scrollTo(0,0))};
+  $('qh').onclick=()=>{q.hinted=1;$('ht').textContent=q.hint};
+  $('qBody').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(!q.a)done(q,b.dataset.o==0,+b.dataset.o)});
+  if(q.pad){show(q);$('pad').onclick=e=>{const b=e.target.closest('[data-n]');if(b)press(q,b.dataset.n)}}
+  if(F){bsafe(()=>F.mountInto($('bmHost'),q.t));bsafe(()=>F.showResult(''));bsafe(()=>F.fit($('qBody'),false));bsafe(()=>F.startQuestionTimer(q.t,()=>{if(Q&&!q.a&&Q.l[Q.i]==q)done(q,false,null,true)}))}}
+/* 數字鍵盤：會有餘數的題型有商、餘數兩格，沒有餘數可以空著 */
+function show(q){const f=i=>`<button data-at="${i}" aria-pressed="${q.at==i}" aria-label="${i?'餘數':q.two?'商':'答案'}">${q.v[i]||'　'}</button>`;$('ans').innerHTML=q.two?`<small>商</small>${f(0)}…${f(1)}<small>餘數</small>`:f(0);$('ans').querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{if(!q.a){q.at=+b.dataset.at;show(q)}})}
+function press(q,n){if(q.a)return;if(n=='ok'){if(!q.v[0])return;return done(q,+q.v[0]==q.key[0]&&+(q.v[1]||0)==q.key[1],null)}
+  if(n=='t')q.at=1-q.at;else if(n=='x')q.v[q.at]=q.v[q.at].slice(0,-1);else if(q.v[q.at].length<4)q.v[q.at]+=n;show(q)}
+addEventListener('keydown',e=>{const q=Q?.l[Q.i];if(!q?.pad||q.a||e.ctrlKey||e.metaKey)return;const n=/^\d$/.test(e.key)?e.key:{Backspace:'x',Enter:'ok',Tab:q.two&&'t'}[e.key];if(n){e.preventDefault();press(q,n)}});
+function done(q,ok,n,late){q.a=1;const F=Q.fight&&BQ(),bm=F&&bsafe(()=>F.onAnswer(ok,!!late)),re=q.re||Q.i>=Q.n;
+  if(ok&&!q.re)Q.ok++;else if(ok&&F)Q.ok++;if(!ok&&!q.re)Q.miss.push(q);
+  if(!q.re){const s=get('stat',{}),t=s[q.t]||[0,0];s[q.t]=[t[0]+(ok?1:0),t[1]+1];put('stat',s)}
+  const raw=({u,t,k,ask,body,o,key,two,hint,why,one,w,ow})=>({u,t,k,ask,body,o,key,two,hint,why,one,w,ow}),id=q.t+q.k,W=wrongs().filter(x=>x.t+x.k!=id);
+  if(!ok)put('wrong-'+S.u,[raw(q),...W].slice(0,80));else if(!q.hinted&&(S[S.u].scope=='wrong'||q.re))put('wrong-'+S.u,W);
+  if(!ok){const r={...prep(q),re:1,hinted:0};F?Q.l.splice(Q.i+4,0,r):Q.l.push(r)}
+  $('qBody').querySelectorAll('[data-o]').forEach(b=>{if(b.dataset.o==0)b.classList.add('ok');else if(b.dataset.o==n)b.classList.add('bad')});$('ht').hidden=true;if($('pad'))$('pad').hidden=true;
+  if($('gap')){$('gap').textContent=q.o[0];$('gap').classList.add('on')}
+  const h=(q.pad&&!ok&&q.v[0]?`<p>你寫的是 ${q.v[0]}${+q.v[1]?'…'+q.v[1]:''}</p>`:'')+q.why,bar=q=>`<div class="rs ${ok?'yes':'no'}"><h3>${q}</h3>${h}</div>`;
+  const next=()=>{Q.i++;draw();scrollTo(0,0)};
+  if(F){const fin=bsafe(()=>F.isBattleEnded()),bt=bsafe(()=>F.between),nb=`<button class="btn main" id="nx">${fin?'看結果':bt?'迎戰最終 BOSS':'下一題'}</button>`;
+    bsafe(()=>F.showResult(`<div>${ok?bt?`打倒${F.foe?.name||'第一隻 BOSS'}了`:'答對了':late?'時間到':'答錯了'}<span>解說在下面</span></div>${nb}`));
+    $('qr').innerHTML=bar(ok?bm?.moveName?`答對了！使出「${bm.moveName}」`:'答對了':late?'時間到':'答錯了');if(!$('nx'))$('qr').insertAdjacentHTML('beforeend',`<div class="nx">${nb}</div>`);
+    $('nx').onclick=()=>fin?end(Q.i+1):next();$('nx').focus({preventScroll:true});scrollTo(0,0)}
+  else{$('qr').innerHTML=bar(ok?'答對了':'答錯了')+`<div class="nx"><button class="btn main" id="nx">${Q.i+1>=Q.l.length?'看結果':'下一題'}</button></div>`;$('nx').onclick=next;$('nx').focus({preventScroll:true});$('nx').scrollIntoView({block:'nearest'})}}
+function end(n){n=Q.fight?n:Math.min(n??Q.n,Q.n);const fg=Q.fight,hd=fg&&bsafe(()=>BQ().resultCard(Q.ok,n))||'',ms=[...new Map(Q.miss.map(q=>[q.t+q.k,q])).values()];BQ()?.destroy();$('quiz').className='in';
+  $('quiz').innerHTML=`${hd||`<h1>${fg?'':'第一次就'}答對 ${Q.ok} 題</h1>`}<p style="margin-top:8px">這次做了 ${n} 題。${ms.length?'下面是答錯的題目，也收進「錯題」了。':'全部答對了！'}</p>${ms.map(q=>`<div class="ms">${q.u=='m'?q.body.replace('class="qw num"','class="eq"').replace('class="qw s"',''):''}${q.why}</div>`).join('')}<div class="end"><button class="btn main" id="ag">${fg?'再打一場':'再來 10 題'}</button><button class="btn" id="ch">換題型或範圍</button></div>`;
+  if(hd)bsafe(()=>BQ().playResult());Q=null;$('ag').onclick=begin;$('ch').onclick=()=>{setup();scrollTo(0,0)};scrollTo(0,0)}
+setup();
+window.__t={get Q(){return Q}};
+}
+</script>
+<script>/* 新版本：剛打開就換上；已經在用的話，等離開畫面時再換 */
+if('serviceWorker' in navigator){const sw=navigator.serviceWorker,had=!!sw.controller,t0=Date.now();let touched=false;
+  addEventListener('pointerdown',()=>touched=true,{once:true});
+  sw.addEventListener('controllerchange',()=>{if(!had)return;if(!touched&&Date.now()-t0<15000)return location.reload();
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)location.reload()},{once:true})});
+  sw.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})}</script>
+</body>
+</html>
