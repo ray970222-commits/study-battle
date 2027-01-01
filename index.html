@@ -27,9 +27,6 @@ header{background:var(--solid);color:#fff}header .in{padding-top:20px}
 .btn{min-height:44px;padding:8px 18px;border:1px solid currentColor;font-weight:700;text-align:center}.btn.main{background:var(--solid);border-color:var(--solid);color:#fff}
 fieldset{border:0;padding:0;margin:26px 0 0}legend,.lb{font-weight:700;font-size:19px;padding:0;display:block}.lb{margin-top:26px}
 #quiz .row{display:flex;gap:8px;margin-top:8px}#quiz .row>.btn{flex:1 1 0;padding:8px 6px;font-size:15px;line-height:1.35;border-color:var(--line)}#quiz .row>[aria-checked=true]{background:var(--solid);border-color:var(--solid);color:#fff}
-.kd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));column-gap:36px;margin-top:8px;border-top:3px solid var(--ink)}
-.kd label{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:0 10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.kd input{width:20px;height:20px;margin:4px 0 0;accent-color:var(--solid)}
-.kd b{display:block;line-height:1.5}.kd small,.kd em{color:var(--sub);font-size:14px;font-style:normal;display:block;line-height:1.5}.kd .off{color:var(--sub);cursor:default}
 select{background:var(--bg);border:1px solid var(--line);min-height:48px;padding:0 10px;width:100%;margin-top:8px}
 .nx{position:sticky;bottom:0;background:var(--bg);padding:10px 0 14px;margin-top:10px;z-index:2}.nx .btn{width:100%;min-height:52px;font-size:18px}
 .qhd{display:flex;justify-content:space-between;align-items:center;color:var(--sub);font-size:15px}.qhd button{min-height:44px;color:var(--link)}
@@ -105,19 +102,18 @@ const rnd=(k,n,s)=>{const u=U[S.u],c=S[S.u];if(c.scope=='wrong'){const L=mix(wro
   while(o.length<n){if(!T.length)T=mix(K);const t=k=='mix'?T.pop():k;let q,i=0;do q=u.make(t,c.scope);while(last.includes(q.k)&&i++<30);last.push(q.k);o.push(q)}return o};
 const prep=q=>({...q,p:mix([0,1,2,3]),pad:S.u=='m'&&S.key&&q.key?1:0,v:['',''],at:0,a:0});
 function setup(){Q=null;BQ()?.destroy();document.documentElement.classList.toggle('c',S.u=='c');$('hd').hidden=false;document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-selected',b.dataset.u==S.u));
-  const u=U[S.u],c=S[S.u],W=wrongs(),on=!!BQ()?.prefs.enabled,ok=k=>c.scope=='wrong'?W.some(q=>q.t==k[0]):u.has(k,c.scope);if(c.kind!='mix'&&!ok(u.kind.find(k=>k[0]==c.kind)||[]))c.kind='mix';
-  const none=c.scope=='wrong'&&!W.length,st=get('stat',{}),two=(id,a,b,v)=>`<div class="row" role="radiogroup" aria-labelledby="${id}"><button class="btn" role="radio" data-set="${id}" data-v="0" aria-checked="${!v}">${a}</button><button class="btn" role="radio" data-set="${id}" data-v="1" aria-checked="${!!v}">${b}</button></div>`;
+  const u=U[S.u],c=S[S.u],W=wrongs(),on=!!BQ()?.prefs.enabled;
+  const none=c.scope=='wrong'&&!W.length,two=(id,a,b,v)=>`<div class="row" role="radiogroup" aria-labelledby="${id}"><button class="btn" role="radio" data-set="${id}" data-v="0" aria-checked="${!v}">${a}</button><button class="btn" role="radio" data-set="${id}" data-v="1" aria-checked="${!!v}">${b}</button></div>`;
   $('quiz').className='in';
   $('quiz').innerHTML=`<p>${on?'打倒兩隻 BOSS 就過關。答得越快，招式越強。答錯的題目等一下會再考一次。':'一次 10 題，不限時間。答錯的最後會再考一次。'}</p>${BQ()?BQ().renderSetupMarkup():''}
   <label class="lb" for="sc">範圍</label><select id="sc">${u.scope.map(s=>`<option value="${s[0]}"${s[0]==c.scope?' selected':''}>${s[1]}${s[0]=='wrong'?`（${W.length} 題）`:''}</option>`).join('')}</select>${none?'<p style="margin-top:8px;color:var(--sub)">目前沒有錯題，先選別的範圍。</p>':''}
-  <fieldset><legend>題型</legend><div class="kd">${[['mix','綜合練習','每種題型輪流出'],...u.kind].map(k=>{const y=k[0]=='mix'?!none:ok(k),z=st[k[0]];return `<label class="${y?'':'off'}"><input type="radio" name="qk" value="${k[0]}"${k[0]==c.kind?' checked':''}${y?'':' disabled'}><span><b>${k[1]}</b><small>${y?k[2]:'這個範圍沒有這種題目'}</small></span><em>${z?`答對 ${z[0]}／${z[1]}`:''}</em></label>`}).join('')}</div></fieldset>
   ${S.u=='m'?`<p class="lb" id="key">計算題怎麼作答</p>${two('key','四個答案選一個','自己按數字',S.key)}`:''}${on?`<p class="lb" id="slow">作答時間</p>${two('slow','一般','慢慢來（兩倍時間）',S.slow)}`:''}
   <div class="nx"><button class="btn main" id="go"${none?' disabled style="opacity:.4"':''}>${on?'開始對戰':'開始'}</button></div>`;
   BQ()?.bindSetup($('quiz'),()=>{save();setup()});
-  $('sc').onchange=e=>{c.scope=e.target.value;save();setup();$('sc').focus()};$('quiz').querySelector('.kd').onchange=e=>{c.kind=e.target.value;save()};
+  $('sc').onchange=e=>{c.scope=e.target.value;save();setup();$('sc').focus()};
   $('quiz').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{S[b.dataset.set]=+b.dataset.v;save();const y=scrollY;setup();scrollTo(0,y)});$('go').onclick=begin}
 document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{S.u=b.dataset.u;save();setup()});
-function begin(){save();const k=S[S.u].kind,l=rnd(k,10);if(!l.length)return setup();Q={l:l.map(prep),i:0,n:l.length,ok:0,miss:[],k,T:begin.T};const b=BQ();b?.destroy();
+function begin(){save();const k='mix',l=rnd(k,10) /* 固定綜合練習：每種題型輪流出 */;if(!l.length)return setup();Q={l:l.map(prep),i:0,n:l.length,ok:0,miss:[],k,T:begin.T};const b=BQ();b?.destroy();
   if(b?.prefs.enabled){b.limits=Object.fromEntries(Object.entries(LIMIT).map(([t,s])=>[t,s*(S.slow?2:1)]));b.startSession(l[0].t);b.warmResult?.();Q.fight=true;Q.n=1e9}$('hd').hidden=true;draw();scrollTo(0,0)}
 function draw(){const F=Q.fight&&BQ();if(F&&Q.l.length-Q.i<3){const m=rnd(Q.k,10);Q.l.push(...(m.length?m:Q.l.slice(0,10)).map(prep))}
   const q=Q.l[Q.i];if(!q)return end();const re=Q.i>=Q.n,prog=F?`第 ${Q.i+1} 題`:re?`再試一次，剩 ${Q.l.length-Q.i} 題`:`${Q.i+1}／${Q.n}`;
@@ -150,7 +146,7 @@ function done(q,ok,n,late){q.a=1;const F=Q.fight&&BQ(),bm=F&&bsafe(()=>F.onAnswe
     $('nx').onclick=()=>fin?end(Q.i+1):next();$('nx').focus({preventScroll:true});scrollTo(0,0)}
   else{$('qr').innerHTML=bar(ok?'答對了':'答錯了')+`<div class="nx"><button class="btn main" id="nx">${Q.i+1>=Q.l.length?'看結果':'下一題'}</button></div>`;$('nx').onclick=next;$('nx').focus({preventScroll:true});$('nx').scrollIntoView({block:'nearest'})}}
 function end(n){n=Q.fight?n:Math.min(n??Q.n,Q.n);const fg=Q.fight,hd=fg&&bsafe(()=>BQ().resultCard(Q.ok,n))||'',ms=[...new Map(Q.miss.map(q=>[q.t+q.k,q])).values()];BQ()?.destroy();$('quiz').className='in';
-  $('quiz').innerHTML=`${hd||`<h1>${fg?'':'第一次就'}答對 ${Q.ok} 題</h1>`}<p style="margin-top:8px">這次做了 ${n} 題。${ms.length?`下面是答錯的題目。${wrongs().length?'還沒重考答對的都在「錯題」裡。':'重考都答對了，很棒！'}`:'全部答對了！'}</p>${ms.map(q=>`<div class="ms">${q.u=='m'?q.body.replace('class="qw num"','class="eq"').replace('class="qw s"',''):q.t=='fill'?q.body.replace(/<span.*?<\/span>/,`<b>${q.o[0]}</b>`).replace('class="qw s"','class="ex"'):''}${q.why}</div>`).join('')}<div class="end"><button class="btn main" id="ag">${fg?'再打一場':'再來 10 題'}</button><button class="btn" id="ch">換題型或範圍</button></div>`;
+  $('quiz').innerHTML=`${hd||`<h1>${fg?'':'第一次就'}答對 ${Q.ok} 題</h1>`}<p style="margin-top:8px">這次做了 ${n} 題。${ms.length?`下面是答錯的題目。${wrongs().length?'還沒重考答對的都在「錯題」裡。':'重考都答對了，很棒！'}`:'全部答對了！'}</p>${ms.map(q=>`<div class="ms">${q.u=='m'?q.body.replace('class="qw num"','class="eq"').replace('class="qw s"',''):q.t=='fill'?q.body.replace(/<span.*?<\/span>/,`<b>${q.o[0]}</b>`).replace('class="qw s"','class="ex"'):''}${q.why}</div>`).join('')}<div class="end"><button class="btn main" id="ag">${fg?'再打一場':'再來 10 題'}</button><button class="btn" id="ch">換範圍或設定</button></div>`;
   if(hd)bsafe(()=>BQ().playResult());Q=null;$('ag').onclick=begin;$('ch').onclick=()=>{setup();scrollTo(0,0)};scrollTo(0,0)}
 setup();
 window.__t={get Q(){return Q}};
