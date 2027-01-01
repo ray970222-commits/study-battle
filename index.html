@@ -91,8 +91,8 @@ function idiom(t,s){const L=CY.list.filter(x=>(s=='all'||x.hard==(s=='hard'))&&(
   const oth=t=='char'?[]:(q.ow||q.o).slice(1);if(oth.length)q.why+=`<details><summary>其他三個成語的意思</summary>${oth.map(y=>`<p><b>${y}</b>：${CY.by[y].m}</p>`).join('')}</details>`;
   return q}
 const S=Object.assign({u:'m',slow:0,key:0,m:{scope:'all',kind:'mix'},c:{scope:'all',kind:'mix'},on:1},get('set',{}));
-const b0=BQ();if(b0){b0.prefs.enabled=!!S.on;if(S.who&&window.BattleCharacters.list.some(c=>c.id==S.who&&c.role=='player'))b0.prefs.fighter=S.who}
-const save=()=>{const b=BQ();if(b){S.on=b.prefs.enabled?1:0;S.who=b.prefs.fighter}put('set',S)};
+const b0=BQ();if(b0){b0.prefs.enabled=true;/* 固定對戰，不提供純文字測驗 */if(S.who&&window.BattleCharacters.list.some(c=>c.id==S.who&&c.role=='player'))b0.prefs.fighter=S.who}
+const save=()=>{const b=BQ();if(b){S.who=b.prefs.fighter}put('set',S)};
 let Q=null;
 const wrongs=()=>get('wrong-'+S.u,[]);
 const rnd=(k,n,s)=>{const u=U[S.u],c=S[S.u];if(c.scope=='wrong'){const L=mix(wrongs().filter(q=>k=='mix'||q.t==k));if(!BQ()?.prefs.enabled||!L.length&&!Q)return L.slice(0,n);
@@ -109,6 +109,7 @@ function setup(){Q=null;BQ()?.destroy();document.documentElement.classList.toggl
   <label class="lb" for="sc">範圍</label><select id="sc">${u.scope.map(s=>`<option value="${s[0]}"${s[0]==c.scope?' selected':''}>${s[1]}${s[0]=='wrong'?`（${W.length} 題）`:''}</option>`).join('')}</select>${none?'<p style="margin-top:8px;color:var(--sub)">目前沒有錯題，先選別的範圍。</p>':''}
   ${S.u=='m'?`<p class="lb" id="key">計算題怎麼作答</p>${two('key','四個答案選一個','自己按數字',S.key)}`:''}${on?`<p class="lb" id="slow">作答時間</p>${two('slow','一般','慢慢來（兩倍時間）',S.slow)}`:''}
   <div class="nx"><button class="btn main" id="go"${none?' disabled style="opacity:.4"':''}>${on?'開始對戰':'開始'}</button></div>`;
+  $('quiz').querySelector('[data-bm-on]')?.parentElement.remove();
   BQ()?.bindSetup($('quiz'),()=>{save();setup()});
   $('sc').onchange=e=>{c.scope=e.target.value;save();setup();$('sc').focus()};
   $('quiz').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{S[b.dataset.set]=+b.dataset.v;save();const y=scrollY;setup();scrollTo(0,y)});$('go').onclick=begin}
