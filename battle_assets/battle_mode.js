@@ -188,6 +188,8 @@
       this.loop = true;
       this.holdLast = false;
       this.onDone = null;
+      this.gear = -1;
+      this._gearA = 1;
       this.px = canvasEl.width > 384 ? 36 : 0; this.py = canvasEl.width > 384 ? 100 : 0; // 大畫布左邊、上面多留的空間
       this.buffers();
     }
@@ -302,6 +304,7 @@
       if (m.dur && !m.path && idx !== this.shown && (this.frame > 0.001 || m.cyc) && this.moveId === this.shownId) { const c = this.prev.getContext('2d'); c.globalCompositeOperation = 'copy'; c.drawImage(this.last, 0, 0); this.mix = 1; this.mixT = m.keys ? 0.02 : m.cut?.includes(idx) ? 0.028 : m.mix ? m.mix : this.moveId === 'nap' ? 0.45 : Math.min(0.085, Math.max(0.035, m.dur[idx] * 0.00062)); }
       this.shown = idx; this.shownId = this.moveId; this.shownBy = this.charId;
       if (this.onFrame) { const f = this.onFrame; while (this.fired < idx && this.onFrame === f) { const i = ++this.fired, n = m.keys ? m.keys.indexOf(i) : i; if (n >= 0) f(n); } } // 補過中間格的圖：只在原本的關鍵格通知
+      let bob = 0;
       if (this.moveId === 'idle' || this.moveId === this.rest) {
         // 呼吸：吸氣 1→2，吐氣 2→3，再從第 4 格回到第 1 格。頭和手到兩端會自然變慢，腳底不動
         const c = this.charId, B = m.breath && SKIN[c]?.breath, w = breathAt[c] ||= { p: 0, n: 0 };
@@ -315,8 +318,9 @@
           const j = Math.round(Math.abs(y) * (deep ? 1 : y > 0 ? B.up : B.dn) * N);
           k = m.swell ? (w.p < 0.5 || !j || j === N ? j : 2 * N - j) : y >= 0 || !j ? j : w.p < 0.75 || j === N ? N + j : 3 * N - j;
         }
+        bob = (m.float || 0) * (1 + y) / 2;
         const foot = m.oy + m.fh - 3 + this.py, mid = 192 + this.px, q = B ? 0.4 : 1;
-        ctx.save(); ctx.translate(mid, foot - (m.float || 0) * (1 + y) / 2); ctx.scale(1 - y * 0.004 * q, 1 + y * 0.011 * q); ctx.translate(-mid, -foot);
+        ctx.save(); ctx.translate(mid, foot - bob); ctx.scale(1 - y * 0.004 * q, 1 + y * 0.011 * q); ctx.translate(-mid, -foot);
         draw(k); ctx.restore();
       } else if (m.path?.length > 1) {
         // 換格前後各一小段：舊的先留著，新的疊上來再淡掉舊的，身體不會透明
@@ -345,6 +349,41 @@
       const k = this.last.getContext('2d'); k.globalCompositeOperation = 'copy'; k.drawImage(cv, 0, 0);
       shade(cv, ctx, window.battleQuiz?.resolveArenaId());
       this.scorch(ctx, dt);
+      const M = this.gear >= 0 && SKIN[this.charId]?.morph, gearSheets = M?.gear;
+      if (gearSheets) {
+        const gp = M.gearPose?.[this.moveId]?.[idx];
+        const targetA = this.moveId === 'ko' ? 0 : (gp && gp.length >= 4 ? gp[3] : (!M.gearPose && this.moveId === 'crit' && idx >= 2 && idx <= 5 ? 0 : 1));
+        const da = targetA - this._gearA;
+        if (da) this._gearA += Math.sign(da) * Math.min(Math.abs(da), dt * 9);
+        if (this._gearA > 0.01) {
+          const [pvx, pvy] = M.gearPivot || [192, 192];
+          const putG = (sh, op) => {
+            const ge = loadSheet(this.charId, sh), gm = ge?.meta;
+            if (!ge?.ready || !gm || this.gear >= gm.frames) return;
+            ctx.save(); ctx.globalCompositeOperation = op; ctx.globalAlpha = this._gearA;
+            if (gp && (gp[0] || gp[1] || gp[2])) {
+              ctx.translate(pvx + this.px + gp[0], pvy + this.py - bob + gp[1]);
+              if (gp[2]) ctx.rotate(gp[2] * Math.PI / 180);
+              ctx.translate(-(pvx + this.px), -(pvy + this.py - bob));
+            }
+            ctx.drawImage(ge.img, (this.gear % gm.cols) * gm.fw, Math.floor(this.gear / gm.cols) * gm.fh, gm.fw, gm.fh, gm.ox + this.px, gm.oy + this.py - bob, gm.fw, gm.fh);
+            ctx.restore();
+          };
+          putG(gearSheets[1], 'source-over');
+          putG(gearSheets[0], 'destination-over');
+        }
+      }
+      const G = SKIN[this.charId]?.gene;
+      if (G?.halo && this.moveId !== 'ko') {
+        const he = loadSheet(this.charId, G.halo), hm = he?.meta;
+        if (he?.ready && hm) {
+          this.haloA = ((this.haloA || 0) + (matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : dt * 0.32)) % 6.283185;
+          ctx.save(); ctx.globalCompositeOperation = 'destination-over'; ctx.globalAlpha = 0.72;
+          ctx.translate(hm.ox + hm.fw / 2 + this.px, hm.oy + hm.fh / 2 + this.py); ctx.rotate(this.haloA);
+          ctx.drawImage(he.img, 0, 0, hm.fw, hm.fh, -hm.fw * 0.625, -hm.fh * 0.625, hm.fw * 1.25, hm.fh * 1.25);
+          ctx.restore();
+        }
+      }
       this.flare(ctx, dt, m, idx);
       this.drawOver(ctx, dt);
     }
@@ -609,6 +648,7 @@ ${PLAYERS.map((c) => `
 
         const arena = document.getElementById('bmArena');
         this.pSprite = new SpritePlayer(document.getElementById('bmPCanvas'), this.state.fighter);
+        if (this.state.morph) { const mc = FIGHTERS[this.state.fighter]?.morph?.cases?.[this.state.morph.id]; if (mc?.gear !== undefined) this.pSprite.gear = mc.gear; }
         const room = PLAYER[this.prefs.fighter].bigCanvas; if (room?.length) [, , this.pSprite.px, this.pSprite.py] = room;
         this.mSprite = new SpritePlayer(document.getElementById('bmMCanvas'), this.foe.char);
         this.gemFlow = new GemFlow(document.getElementById('bmMegaGauge'));
@@ -804,7 +844,8 @@ ${PLAYERS.map((c) => `
       if (fill) { fill.style.transform = `scaleX(${r.toFixed(4)})`; fill.className = 'bm-timer-fill' + (r <= 0.33 ? ' danger' : r <= 0.66 ? ' mid' : ''); }
       const sec = Math.ceil(leftSec) + ' 秒';
       if (num && num.textContent !== sec) num.textContent = sec;
-      if (hint) hint.textContent = r > 0.66 ? (this.state.nap && this.foe.nap.text.hint) || this._airHint(true) || f.moves.crit.hint : this._bossHint(r > 0.33) || (r > 0.33 ? f.moves.med.hint : f.moves.light.hint);
+      const mc = this.state.morph && f.morph?.cases?.[this.state.morph.id];
+      if (hint) hint.textContent = r > 0.66 ? (this.state.nap && this.foe.nap.text.hint) || this._airHint(true) || mc?.skill?.hint || f.moves.crit.hint : this._bossHint(r > 0.33) || (r > 0.33 ? f.moves.med.hint : f.moves.light.hint);
     }
 
     // 氣閘（半血前，快答沒有加成）、德爾塔氣流（半血後，連對不夠就減傷）的提醒
@@ -848,6 +889,7 @@ ${PLAYERS.map((c) => `
       if (G) {
         Object.assign(st, { megaDone: true, megaPending: false, fighter: G.to });
         st.pHp = Math.min(maxHp(st), st.pHp + RULES.evolveHeal);
+        this._applyEvoTraits(st, G, false);
         this.pSprite?.setChar(G.to); this.pSprite?.play('idle', { loop: true });
         this._banner(G.line, G.bar); this._updateUI();
       }
@@ -963,8 +1005,8 @@ ${PLAYERS.map((c) => `
       if (this.final.field || this.fieldEl) this._field();
       const tr = document.getElementById('bmTrait');
       if (tr) {
-        const aura = auraOf(st), W = words(f), C = f.clone, S = f.shelter;
-        tr.hidden = !aura && !C && !S;
+        const aura = auraOf(st), W = words(f), C = f.clone, S = f.shelter, M = f.morph || FIGHTERS[MEGA[st.fighter]?.to]?.morph;
+        tr.hidden = !aura && !C && !S && !M;
         if (C) { // 水分身：還能召喚或在場時亮著，被打掉後變暗
           tr.className = 'bm-trait' + (st.clone !== 'gone' ? ' on' : '');
           tr.setAttribute('aria-label', st.clone === 'gone' ? C.off : st.clone ? C.on : C.ready);
@@ -973,6 +1015,12 @@ ${PLAYERS.map((c) => `
           tr.className = 'bm-trait moon' + (st.sheltered ? '' : ' on');
           tr.setAttribute('aria-label', st.sheltered ? S.off : S.on);
           tr.innerHTML = `<b>${S.icon}</b>`;
+        } else if (M) { // 變身：進化前顯示待命，進化後顯示複製到的 BOSS 特性
+          const mc = st.morph && (M.cases[st.morph.id] || M.cases.mewtwo);
+          const on = !!(mc && (st.morph.left !== undefined ? st.morph.left > 0 : st.morph.kind === 'waterPower' ? st.pHp > maxHp(st) / 2 : true));
+          tr.className = 'bm-trait' + (on ? ' on' : '');
+          tr.setAttribute('aria-label', mc ? (on ? mc.ready : mc.off || mc.ready) : M.ready);
+          tr.innerHTML = `<b>${mc ? mc.icon : M.icon}</b>${on ? `<em>${mc.short}</em>` : ''}`;
         } else if (aura) {
           tr.className = 'bm-trait' + (st.guard > 0 ? ' on' : '');
           tr.setAttribute('aria-label', st.guard > 0 ? W.guardOn(aura.name, st.guard) : W.guardOff(aura.name));
@@ -1085,6 +1133,7 @@ ${PLAYERS.map((c) => `
         this.evolving = null; st.megaPending = false;
         st.fighter = G.to;
         st.pHp = Math.min(maxHp(st), st.pHp + RULES.evolveHeal);
+        this._applyEvoTraits(st, G, true);
         this.pSprite?.setChar(G.to);
         this.pSprite?.play('idle', { loop: true });
         arena?.classList.remove('mega-cin');
@@ -1129,15 +1178,16 @@ ${PLAYERS.map((c) => `
         if (woke) this._later(() => this._pop(30, 34, this.final.dream.text.wake, this.final.dream.text.wakeSub, 'heal'), 350);
         const tier = this.ratio > 0.66 ? 'crit' : this.ratio > 0.33 ? 'med' : 'light';
         const f = FIGHTERS[st.fighter], W = words(f), V = this.final.veil?.text;
-        const baseMv = f.moves[tier];
+        const M = f.morph, mc = M && st.morph && (M.cases[st.morph.id] || M.cases.mewtwo);
+        const baseMv = tier === 'crit' && mc?.skill ? { ...f.moves[tier], ...mc.skill } : f.moves[tier];
         // BOSS 的 airlock：半血前，快速答對的傷害跟中速一樣
         const A = st.stage === 2 && !st.rage && tier === 'crit' && this.final.airlock, baseDmg = A ? f.moves.med.dmg : baseMv.dmg;
         // BOSS 的 delta：半血後固定減傷，已經連對夠多題才能穿透
         const air = st.stage === 2 && st.rage && this.final.delta, slow = st.stage === 2 && st.rage && tier === 'light' && this.final.doom, thin = air && streak < air.combo ? 1 - air.cut : slow ? 1 - slow.cut : 1; // doom：半血後，慢速答對的傷害變少
         // 最終 BOSS 的偽裝會擋下第一擊；答得太慢（最弱那級）打不破，也不扣血
         const veiled = st.stage === 2 && st.veil, blocked = veiled && tier === 'light', veil = veiled && !blocked;
-        // 主角光環：剩 1 HP 時，每一擊都 +50%
-        const boost = lastStand(st) ? f.endure.lastStand : 1;
+        // 主角光環：剩 1 HP 時，每一擊都 +50%；變身複製吼吼鯨：半血以上攻擊 +15%
+        const boost = (lastStand(st) ? f.endure.lastStand : 1) * (st.morph?.kind === 'waterPower' && st.pHp > maxHp(st) / 2 ? mc.val : 1);
         // 念力屏障：快速直接貫穿並反噬，中慢速減半、打兩下才破
         const shielded = st.stage === 1 && !!st.barrier, pierce = shielded && tier === 'crit', slap = N && tier === 'crit'; // slap：快速答對，趁睡著打醒
         const raw = Math.round(baseDmg * boost * thin), hitDmg = slap ? Math.round(raw * N.bonus) : !shielded ? raw : pierce ? raw + BARRIER.backlash : Math.round(raw * BARRIER.weak);
@@ -1145,15 +1195,18 @@ ${PLAYERS.map((c) => `
         const E = st.stage === 2 && st.rage && tier !== 'crit' && this.final.evade, dodged = !!E && Math.random() < E.odds;
         // 分身在場：跟本體各打一次。破盾的反噬只算一次；被閃掉時兩邊都落空
         const C = f.clone, pal = C && st.clone === 'on', own = blocked || dodged ? 0 : veil ? Math.round(this.final.veil.dmg * boost) : hitDmg;
-        const both = own + (!pal || blocked || dodged ? 0 : pierce || slap ? raw : own), isFinisher = !veiled && !dodged && (st.mHp - both <= 0);
+        const biteBoss = st.morph?.kind === 'nightmare' && !blocked && !dodged ? Math.round(st.mMax * mc.val) : 0;
+        const both = own + (!pal || blocked || dodged ? 0 : pierce || slap ? raw : own), isFinisher = !veiled && !dodged && (st.mHp - (both + biteBoss) <= 0);
         const mv = isFinisher ? f.moves.fin : baseMv;
-        const dmg = isFinisher ? st.mHp : both, main = Math.min(dmg, own);
+        const dmg = isFinisher ? st.mHp : both + biteBoss, main = isFinisher ? st.mHp : Math.min(dmg, own), extraBoss = isFinisher ? 0 : Math.max(0, dmg - both);
         // BOSS 的 recoil：慢速打中會被反震。最多扣到剩 1 HP，不會因此倒下，也不消耗撐住致命傷的次數
         const K = st.stage === 2 && tier === 'light' && dmg > 0 && this.final.recoil, sting = K ? Math.min(st.pHp - 1, maxHp(st) === P_MAX_MEGA ? K.evolved : K.base) : 0;
         st.pHp -= sting;
-        // 答對回血的特性（角色檔的 heal），還沒滿血才有
+        // 答對回血的特性（角色檔的 heal），還沒滿血才有；變身複製卡比獸：下次答對額外回 8% HP
         const heal = f.heal ? Math.min(maxHp(st) - st.pHp, Math.round(maxHp(st) * f.heal[tier])) : 0;
-        st.pHp += heal; st.healing = heal; // 畫面上的血量等花瓣綻放那格才加上去
+        let napGain = 0;
+        if (st.morph?.kind === 'napHeal' && st.morph.left > 0) { st.morph.left = 0; napGain = Math.min(maxHp(st) - st.pHp - heal, Math.round(maxHp(st) * mc.val)); }
+        st.pHp += heal + napGain; st.healing = heal + napGain; // 畫面上的血量等花瓣綻放那格才加上去
         if (veil) st.veil = false;
         const toRage = (st.stage === 2 || !!this.foe.vent) && !st.rage && !isFinisher && st.mHp - dmg <= st.mMax / 2;
         if (toRage) st.rage = true;
@@ -1169,7 +1222,7 @@ ${PLAYERS.map((c) => `
         }
         st.lastMove = mv.name;
         const willMega = (MEGA[st.fighter] && !st.megaDone && st.combo >= MEGA_COMBO && !(isFinisher && st.stage === 2)); // 打倒超夢那一擊剛好湊滿 3 連擊，也要進化
-        if (willMega) st.megaDue = performance.now();
+        if (willMega) { st.megaDue = performance.now(); if (FIGHTERS[MEGA[st.fighter].to]?.morph) st.morphTarget = this.foe.id; }
 
         this._banner(`${isFinisher ? '⚡ ' : ''}${W.use(f.short || f.name, mv.name, tier === 'crit' && !isFinisher && !A)}`, isFinisher ? f.finBar || 'fin' : '');
         if (isFinisher) arena.classList.add('finisher-p');
@@ -1200,6 +1253,10 @@ ${PLAYERS.map((c) => `
             this._pop(28, 24, `-${sting}`, K.text.tag, 'sand'); SFX.thud(); this._thud();
             if (!isFinisher) this._banner(fill(K.text.line, sting), 'sand');
           }, 320);
+          if (extraBoss > 0) this._later(() => {
+            this._pop(76, 30, `-${extraBoss}`, mc.tag, 'dream');
+            this._banner(fill(mc.proc, extraBoss), 'dream');
+          }, 340);
           this._pop(blocked ? 76 : 80, 13, blocked ? V.blocked : `-${pierce && !isFinisher ? raw : main}`, blocked ? V.blockedSub : veil ? (boost > 1 ? fill(V.brokenBoost, plus(boost)) : V.broken) : isFinisher ? W.finish : shielded && !pierce ? BARRIER.text.weak : slap ? N.text.wakeTag : A ? A.text.tag : thin < 1 ? (slow || air).text.tag : air && streak === air.combo ? air.text.line : boost > 1 ? W.stand(plus(boost)) : (tier === 'crit' ? W.crit : W.hit), mv.pop);
           if (isFinisher) {
             // 破盾同時擊倒：碎裂前三格播完直接倒地，不會站回來
@@ -1239,15 +1296,21 @@ ${PLAYERS.map((c) => `
           else { const go = () => { this._petals(f.heal.mote); show(); }; if (sting > 0) this._later(go, 850); else go(); } // 被反震時等反震的數字散掉再回血，才不會疊在一起
         };
         if (heal > 0) this._later(bloom, 2600); // 招式圖沒載到也照樣回血
+        if (napGain > 0) this._later(() => {
+          if (!st.healing) return;
+          st.healing = 0; this._petals('aura');
+          this._pop(30, 14, `+${napGain} HP`, mc.tag, 'heal');
+          this._banner(fill(mc.proc, napGain), 'heal'); this._updateUI();
+        }, 480);
         this.pSprite?.play(mv.sheet, {
           loop: false, onDone: willMega ? () => this._later(() => this._triggerMega(), 160) : heal > 0 ? bloom : sting > 0 && !isFinisher ? () => this.pSprite?.play('hurt') : null,
           // 特效和扣血跟著圖走，火球飛到、撞上去的那一格才算打中
           onFrame: mv.cast ? (i) => {
             if (mv.shot && i === mv.shot[1]) this._shoot(st.fighter, mv, lf, rf, mv.land && [mv.land[0] - (this.foe.girth || 0) * 300, mv.land[1]]); // land：停在對手身前，不會飛到背後
-            if (i === mv.shock) { for (const s of [this.pSprite, this.mSprite]) if (s) s.hold = mv.stop; if (!dodged) this.mSprite?.overlay(st.fighter, mv.boom); }
+            if (i === mv.shock) { for (const s of [this.pSprite, this.mSprite]) if (s) s.hold = mv.stop; if (!dodged) this.mSprite?.overlay(mv.foeChar || st.fighter, mv.boom); }
             if (i === mv.cast[0]) { this.vfx?.triggerSkill(mv.vfx, lf, rf, mv.cast[1]); SFX.hit(false, false); }
             if (i === mv.hit && mv.stop && mv.shock === undefined) { for (const s of [this.pSprite, this.mSprite]) if (s) s.hold = mv.stop; if (this.pSprite) this.pSprite.mix = 0; } // 卡幀時直接停在撞擊那格，不要停在兩格淡接中間
-            if (i === mv.hit) { if (!dodged && mv.burn !== false && (tier !== 'light' || isFinisher)) this.mSprite?.burn(mv.burn || 'fire', 0, 0.8); land(); if (!dodged && mv.boom && mv.shock === undefined) this.mSprite?.overlay(st.fighter, mv.boom); }
+            if (i === mv.hit) { if (!dodged && mv.burn !== false && (tier !== 'light' || isFinisher)) this.mSprite?.burn(mv.burn || 'fire', 0, 0.8); land(); if (!dodged && mv.boom && mv.shock === undefined) this.mSprite?.overlay(mv.foeChar || st.fighter, mv.boom); }
           } : null,
         });
         this._later(land, mv.cast ? 1500 : isFinisher ? (mv.vfx === 'flame_dive' ? 660 : 520) : 420); // 圖沒載到也能正常結算
@@ -1256,7 +1319,7 @@ ${PLAYERS.map((c) => `
       } else {
         st.combo = 0; this._gem();
         if (this.foe !== OPENER) return this._finalStrike(isTimeout, arena, lf, rf);
-        const O = OPENER, W = words(O), { dmg, isFinisher, saved, parried } = this._takeHit(this._soft(O.hit[isTimeout ? 'timeout' : 'wrong']));
+        const O = OPENER, W = words(O), hit = this._takeHit(this._soft(O.hit[isTimeout ? 'timeout' : 'wrong'])), { dmg, isFinisher, saved, parried, veiled } = hit, morphRes = this._resolveMorphOnHit(hit);
         const mv = O.strikes[isFinisher ? 'finisher' : isTimeout ? 'timeout' : 'wrong'];
         st.lastMove = mv.name;
 
@@ -1270,6 +1333,7 @@ ${PLAYERS.map((c) => `
         this._later(() => {
           this.stageBg?.burst();
           if (parried) { this._cloneBreak(); this._updateUI(); return; }
+          if (veiled) { this._onMorphHitLanded(hit, morphRes); this._updateUI(); return; }
           this._pop(28, 10, `-${dmg}`, isFinisher ? `${mv.name}！` : (isTimeout ? W.late : W.struck), 'boss' + (isFinisher ? ' fin' : ''));
           if (isFinisher) {
             this._faint();
@@ -1278,25 +1342,100 @@ ${PLAYERS.map((c) => `
             this._hurt({ loop: false });
           }
           if (saved) this._aura();
+          this._onMorphHitLanded(hit, morphRes);
           this._updateUI();
         }, isFinisher ? 1220 : 440);
         this._later(() => { arena.classList.remove('finisher-m'); this.stageBg?.setCameraFocus(0, 0); }, isFinisher ? 1750 : 1150);
-        return { moveName: mv.name, ended: st.pHp <= 0 };
+        return { moveName: mv.name, ended: this.isBattleEnded() };
       }
+    }
+
+    _applyEvoTraits(st, G, showPop) {
+      const evo = FIGHTERS[G.to]; if (!evo) return;
+      if (evo.gene?.heal && !st.geneHealed) {
+        st.geneHealed = true;
+        const extra = Math.round(maxHp(st) * evo.gene.heal);
+        st.pHp = Math.min(maxHp(st), st.pHp + extra);
+        if (showPop && extra > 0) this._later(() => { if (this.state === st) this._pop(30, 26, `+${extra} HP`, evo.gene.name, 'heal'); }, 750);
+      }
+      if (evo.morph && !st.morph) {
+        const targetId = st.morphTarget || this.foe.id;
+        delete st.morphTarget;
+        const cfg = evo.morph.cases[targetId] || evo.morph.cases.mewtwo;
+        st.morph = { id: targetId, kind: cfg.kind, ...(cfg.charges ? { left: cfg.charges } : cfg.kind === 'barrier' || cfg.kind === 'veil' || cfg.kind === 'napHeal' ? { left: 1 } : {}) };
+        if (this.pSprite && cfg.gear !== undefined) this.pSprite.gear = cfg.gear;
+        if (showPop) this._banner(fill(cfg.line, cfg.val), 'clone');
+      }
+    }
+    _resolveMorphOnHit(hit) {
+      const st = this.state, f = FIGHTERS[st.fighter];
+      if (!st.morph || hit.parried || hit.veiled) return null;
+      const mc = f.morph?.cases[st.morph.id] || f.morph?.cases.mewtwo;
+      const thorn = st.morph.kind === 'recoil' && hit.dmg > 0 && !hit.isFinisher ? Math.min(st.mHp, mc?.val || 10) : 0;
+      if (!thorn) return null;
+      st.mHp = Math.max(0, st.mHp - thorn);
+      const bossKo = st.mHp <= 0;
+      const bossAwaken = !bossKo && (st.stage === 2 || !!this.foe.vent) && !st.rage && st.mHp <= st.mMax / 2;
+      if (bossAwaken) st.rage = true;
+      const bossBarrier = !bossKo && st.stage === 1 && this.foe === OPENER && BARRIER && !st.barrierUsed && st.mHp > 0 && st.mHp <= st.mMax * BARRIER.at;
+      if (bossBarrier) { st.barrierUsed = true; st.barrier = 'intact'; st.barrierHits = BARRIER.hits; }
+      const bossNap = !bossKo && this.foe.nap && !st.napped && st.mHp > 0 && st.mHp <= st.mMax * this.foe.nap.at;
+      if (bossNap) { st.napped = st.nap = true; st.mHealing = Math.round(st.mMax * this.foe.nap.heal); st.mHp += st.mHealing; }
+      return { thorn, bossKo, bossAwaken, bossBarrier, bossNap };
+    }
+    _onMorphHitLanded(hit, res) {
+      const st = this.state, M = FIGHTERS[st.fighter]?.morph;
+      if (!st.morph || !M) return;
+      const mc = M.cases[st.morph.id] || M.cases.mewtwo;
+      if (hit.veiled) {
+        if (M.sheet && loadSheet(st.fighter, M.sheet)?.ready) this.pSprite?.overlay(st.fighter, M.sheet);
+        SFX.shatter(); this._pop(28, 10, '0', mc.tag, 'blue'); this._banner(mc.proc, 'guard');
+        return;
+      }
+      if (hit.morphAct === 'barrier') {
+        if (M.sheet && loadSheet(st.fighter, M.sheet)?.ready) this.pSprite?.overlay(st.fighter, M.sheet);
+        SFX.shatter(); this._banner(mc.proc, 'guard');
+      } else if (st.morph.kind === 'delta' && !hit.isFinisher && !hit.parried && !res?.thorn && mc.proc) {
+        this._banner(mc.proc, 'clone');
+      }
+      if (res?.thorn > 0) this._later(() => {
+        this._pop(80, 21, `-${res.thorn}`, mc.tag, 'sand'); SFX.thud(); this._thud();
+        this._banner(fill(mc.proc, res.thorn), 'sand');
+        if (res.bossKo) {
+          this.mSprite?.play('ko', { holdLast: true });
+          this._koStamp(st.stage === 2 ? 'VICTORY!' : 'K.O.!!');
+          if (st.stage === 1) {
+            const go = () => { if (st.waitFinal) return; if (this._evolveBusy()) this._later(go, 200); else this._enterFinal(); };
+            this._later(go, 2500);
+          }
+        } else if (res.bossAwaken) this._later(() => this._awaken(), 400);
+        else if (res.bossBarrier) this._later(() => this._openBarrier(), 400);
+        else if (res.bossNap) this._later(() => this._sleep(), 400);
+        this._updateUI();
+      }, 320);
     }
 
     // 扣血。有 endure 特性的角色每隻 BOSS 有幾次機會，致命傷會撐在 1 滴
     _takeHit(raw) {
-      const st = this.state, was = st.pHp; let dmg = raw, saved = false;
+      const st = this.state, f = FIGHTERS[st.fighter], was = st.pHp; let dmg = raw, saved = false, morphAct = '';
       if (st.clone === 'on') { this._cloneGuard(); return { dmg: 0, saved, isFinisher: false, parried: true }; } // 分身替本體擋下
-      if (auraOf(st) && st.guard > 0 && was > 1 && was - raw <= 0) { saved = true; st.guard--; dmg = was - 1; }
+      if (st.morph?.left > 0) {
+        if (st.morph.kind === 'veil') { st.morph.left--; return { dmg: 0, saved, isFinisher: false, parried: false, veiled: true }; }
+        if (st.morph.kind === 'barrier') { st.morph.left--; dmg = Math.round(raw * (1 - (f.morph.cases[st.morph.id]?.val || 0.5))); morphAct = 'barrier'; }
+      }
+      if (auraOf(st) && st.guard > 0 && was > 1 && was - dmg <= 0) { saved = true; st.guard--; dmg = was - 1; }
       st.pHp = Math.max(0, was - dmg);
-      const S = FIGHTERS[st.fighter].shelter, isFinisher = st.pHp <= 0;
+      const S = f.shelter, isFinisher = st.pHp <= 0;
       if (S && !isFinisher && !st.sheltered && st.pHp <= maxHp(st) * S.below) { st.sheltered = true; st.healing = Math.round(maxHp(st) * S.rate); st.pHp += st.healing; } // 畫面上等特性動作那一格才加回去
-      return { dmg, saved, isFinisher };
+      return { dmg, saved, isFinisher, morphAct };
     }
     // shelter 特性：BOSS 的攻擊打折，每隻 BOSS 第一次被打到低血量時自動回一次血
-    _soft(n) { const S = FIGHTERS[this.state.fighter].shelter; return S ? Math.round(n * (1 - S.cut)) : n; }
+    _soft(n) {
+      const st = this.state, f = FIGHTERS[st.fighter], S = f.shelter;
+      let v = S ? Math.round(n * (1 - S.cut)) : n;
+      if (st.morph?.kind === 'delta') v = Math.round(v * (1 - (f.morph.cases[st.morph.id]?.val || 0.3)));
+      return v;
+    }
     _hurt(opt) {
       const st = this.state, f = FIGHTERS[st.fighter], S = f.shelter, n = st.healing;
       if (!S || !n) return this.pSprite?.play('hurt', opt);
@@ -1428,16 +1567,17 @@ ${PLAYERS.map((c) => `
     }
     // 把畫好的星星、影子球、月亮、花瓣從玩家面前送到敵人身上
     _shoot(charId, mv, lf, rf, to = [218, 226], slot = 'flying') {
-      const [sheet, go, hit] = mv.shot, e = loadSheet(charId, sheet), m = e?.meta, dur = MANIFEST?.[charId]?.[mv.sheet]?.dur, own = lf?.querySelector('canvas');
+      const [sheet, go, hit] = mv.shot, srcChar = mv.foeChar || charId, e = loadSheet(srcChar, sheet), m = e?.meta, dur = MANIFEST?.[charId]?.[mv.sheet]?.dur, own = lf?.querySelector('canvas');
       this[slot]?.cancel(); this[slot] = null;
       if (!m || !e.ready || !dur || !own || !own.animate) return;
-      const T = dur.slice(go, hit).reduce((a, b) => a + b, 0), cv = document.createElement('canvas'), z = lf.offsetWidth / 384, c = cv.getContext('2d');
+      const T = dur.slice(go, hit).reduce((a, b) => a + b, 0), cv = document.createElement('canvas'), z = lf.offsetWidth / 384, c = cv.getContext('2d'), flip = !!mv.foeChar;
+      const ox = flip ? 295 - m.fw / 2 : m.ox, oy = flip ? 230 - m.fh / 2 : m.oy, at = flip ? [295, 230] : m.at;
       cv.width = m.fw; cv.height = m.fh; cv.className = 'bm-shot';
-      cv.style.cssText = `position:absolute;z-index:3;max-width:none;filter:none;left:${m.ox * z}px;top:${m.oy * z}px;width:${m.fw * z}px;height:${m.fh * z}px`;
-      const draw = (k) => { c.clearRect(0, 0, m.fw, m.fh); c.drawImage(e.img, (k % m.cols) * m.fw, Math.floor(k / m.cols) * m.fh, m.fw, m.fh, 0, 0, m.fw, m.fh); };
+      cv.style.cssText = `position:absolute;z-index:3;max-width:none;filter:none;left:${ox * z}px;top:${oy * z}px;width:${m.fw * z}px;height:${m.fh * z}px`;
+      const draw = (k) => { c.clearRect(0, 0, m.fw, m.fh); if (flip) { c.save(); c.translate(m.fw, 0); c.scale(-1, 1); c.drawImage(e.img, (k % m.cols) * m.fw, Math.floor(k / m.cols) * m.fh, m.fw, m.fh, 0, 0, m.fw, m.fh); c.restore(); } else c.drawImage(e.img, (k % m.cols) * m.fw, Math.floor(k / m.cols) * m.fh, m.fw, m.fh, 0, 0, m.fw, m.fh); };
       draw(0); lf.appendChild(cv);
       const a = lf.getBoundingClientRect(), b = rf.getBoundingClientRect(), s = a.width / lf.offsetWidth || 1;
-      const x = (b.left - a.left) / s + (to[0] - m.at[0]) * z, y = (b.top - a.top) / s + (to[1] - m.at[1]) * z;
+      const x = (b.left - a.left) / s + (to[0] - at[0]) * z, y = (b.top - a.top) / s + (to[1] - at[1]) * z;
       const fly = this[slot] = cv.animate([{ translate: '0px 0px', scale: '1', opacity: 1 }, { opacity: 1, offset: 0.8 }, { translate: `${x}px ${y}px`, scale: '0.86', opacity: mv.land ? 1 : 0.5 }], { duration: T, easing: 'cubic-bezier(.45,.05,.8,.75)' });
       let t = 0; for (let k = 1; k < m.frames; k++) { t += m.dur[k - 1]; if (t < T) this._later(() => draw(k), t); }
       fly.onfinish = fly.oncancel = () => cv.remove();
@@ -1476,9 +1616,9 @@ ${PLAYERS.map((c) => `
       const st = this.state, F = this.foe, W = words(F), D = F.dream, key = isTimeout ? 'timeout' : 'wrong', raw = this._soft(F.vent && st.rage ? F.calm[key] : Math.round(F.hit[key] * (st.rage ? F.power : 1))); // vent：半血後反而變弱
       const bite = D && st.dream ? Math.round(maxHp(st) * D.bite) : 0;
       // 兩段一起算，主角光環才不會被追加的傷害繞過去
-      const { dmg, isFinisher, saved, parried } = this._takeHit(raw + bite), main = Math.min(dmg, raw), extra = dmg - main;
-      // devour：打中玩家就回血。被分身擋下、或已經打倒玩家時不回
-      const G = F.devour, gain = G && !parried && !isFinisher ? Math.min(st.mMax - st.mHp, Math.round(st.mMax * G.heal)) : 0; if (gain) { st.mHp += gain; st.mHealing = gain; }
+      const hit = this._takeHit(raw + bite), { dmg, isFinisher, saved, parried, veiled } = hit, main = Math.min(dmg, raw), extra = dmg - main, morphRes = this._resolveMorphOnHit(hit);
+      // devour：打中玩家就回血。被分身或畫皮擋下、或已經打倒玩家時不回
+      const G = F.devour, gain = G && !parried && !veiled && !isFinisher ? Math.min(st.mMax - st.mHp, Math.round(st.mMax * G.heal)) : 0; if (gain) { st.mHp += gain; st.mHealing = gain; }
       const first = st.rage && !st.fury && !F.vent; if (st.rage) st.fury = true;
       // 時間到、或半血後第一次反擊，用大招；其他照比重抽，不連續兩次同一招
       let id = (st.rage && F.reform) || F.big; // reform：換過樣子之後的大招
@@ -1487,9 +1627,9 @@ ${PLAYERS.map((c) => `
         let r = Math.random() * pool.reduce((a, k) => a + w(k), 0); id = pool.find((k) => (r -= w(k)) < 0) || pool[0];
       }
       const mv = F.moves[id], sheet = mv.sheet, len = (MANIFEST?.[F.char]?.[sheet]?.dur || [1300]).reduce((a, b) => a + b, 0);
-      st.lastBoss = id; st.lastMove = mv.name; st.dream = isFinisher || !D || parried ? 0 : st.rage ? D.slowRage : D.slow;
+      st.lastBoss = id; st.lastMove = mv.name; st.dream = isFinisher || !D || parried || veiled ? 0 : st.rage ? D.slowRage : D.slow;
       // 招式的 jolt：被打中後，下一次答對不算連對。已經進化就沒有這個效果，也不提示
-      const shaken = mv.jolt && !st.megaDone && !isFinisher && !parried; if (shaken) st.jolt = id;
+      const shaken = mv.jolt && !st.megaDone && !isFinisher && !parried && !veiled; if (shaken) st.jolt = id;
       this._banner(`${isFinisher ? W.special : isTimeout ? W.late : ''}${W.use(F.name, mv.name)}`, isFinisher ? 'fin-boss' : '');
       if (isFinisher) arena.classList.add('finisher-m');
       this.stageBg?.setCameraFocus(isFinisher ? 0.7 : 0.4, 0.08);
@@ -1501,11 +1641,13 @@ ${PLAYERS.map((c) => `
         if (mv.slash) { SFX.swing(); this.vfx?.triggerSkill(mv.slash, rf, parried ? this._cloneBox(lf) : lf, 700); } else SFX.thud();
         SFX.hit(false, true);
         if (parried) { this._cloneBreak(); this._updateUI(); return; }
+        if (veiled) { this._onMorphHitLanded(hit, morphRes); this._updateUI(); return; }
         this._pop(28, 10, `-${main}`, isFinisher ? W.finish : isTimeout ? W.late : W.struck, 'boss' + (isFinisher ? ' fin' : ''));
         if (isFinisher) { this._faint(); this._koStamp('K.O.!!', 'lose'); } else if (!saved) this._hurt();
         if (gain) this._later(() => { if (!st.mHealing) return; st.mHealing = 0; this._pop(80, 13, `+${gain} HP`, G.text.name, 'devour'); if (!saved) this._banner(fill(G.text.line, gain), 'devour'); this._updateUI(); }, 520);
         if (saved) this._aura(); else if (shaken) this._later(() => this._banner(mv.jolt.line, 'sand'), 380);
         if (extra > 0) this._later(() => { this._pop(36, 32, `-${extra}`, D.text.bite, 'boss dream'); this._banner(fill(D.text.biteLine, extra), 'dream'); }, 380);
+        this._onMorphHitLanded(hit, morphRes);
         this._updateUI();
       };
       this.mSprite?.play(sheet, { onFrame: (i) => {
@@ -1517,12 +1659,12 @@ ${PLAYERS.map((c) => `
       if (F.field) { this.fieldEl?.classList.add('surge'); this._later(() => this.fieldEl?.classList.remove('surge'), len * 0.75); } // 出招時氣場漲大
       this._later(land, len + 250); // 圖沒載到也能正常結算
       this._later(() => { arena.classList.remove('finisher-m'); this.stageBg?.setCameraFocus(0, 0); }, len + 150);
-      return { moveName: mv.name, ended: st.pHp <= 0 };
+      return { moveName: mv.name, ended: this.isBattleEnded() };
     }
     _finalStrike(isTimeout, arena, lf, rf) {
       const F = this.foe, W = words(F);
       if (F.style === 'frames') return this._frameStrike(isTimeout, arena, lf, rf);
-      const st = this.state, { dmg, isFinisher, saved, parried } = this._takeHit(this._soft(Math.round(F.hit[isTimeout ? 'timeout' : 'wrong'] * (st.rage ? F.power : 1))));
+      const st = this.state, hit = this._takeHit(this._soft(Math.round(F.hit[isTimeout ? 'timeout' : 'wrong'] * (st.rage ? F.power : 1)))), { dmg, isFinisher, saved, parried, veiled } = hit, morphRes = this._resolveMorphOnHit(hit);
       const pool = F.picks.filter((k) => k !== st.lastBoss);
       const id = isFinisher ? F.onFinish : isTimeout ? F.onTimeout : pool[Math.floor(Math.random() * pool.length)], mv = F.moves[id];
       st.lastBoss = id; st.lastMove = mv.name;
@@ -1537,16 +1679,18 @@ ${PLAYERS.map((c) => `
         this.vfx?.triggerSkill(mv.vfx, rf, parried ? this._cloneBox(lf) : lf, isFinisher ? 1300 : 900);
         SFX.hit(false, true);
         if (mv.burn) (parried ? this.cSprite : this.pSprite)?.burn(mv.burn, 0, 0.75);
-        if (!last) { if (!parried) this.pSprite?.play('hurt'); return; }
+        if (!last) { if (!parried && !veiled) this.pSprite?.play('hurt'); return; }
         this.stageBg?.burst();
         if (parried) { this._cloneBreak(); this._updateUI(); return; }
+        if (veiled) { this._onMorphHitLanded(hit, morphRes); this._updateUI(); return; }
         this._pop(28, 10, `-${dmg}`, isFinisher ? W.finish : isTimeout ? W.late : W.struck, 'boss' + (isFinisher ? ' fin' : ''));
         if (isFinisher) { this._faint(); this._koStamp('K.O.!!', 'lose'); } else this._hurt();
         if (saved) this._aura();
+        this._onMorphHitLanded(hit, morphRes);
         this._updateUI();
       }, t));
       this._later(() => { arena.classList.remove('finisher-m'); this.stageBg?.setCameraFocus(0, 0); }, mv.len);
-      return { moveName: mv.name, ended: st.pHp <= 0 };
+      return { moveName: mv.name, ended: this.isBattleEnded() };
     }
 
     getResultHeadline() {
@@ -1565,7 +1709,8 @@ ${PLAYERS.map((c) => `
       const dealt = (st.stage === 2 ? this.first.hp : 0) + st.mMax - left, need = ok > 0 && dealt > 0 ? Math.max(1, Math.ceil(left / (dealt / ok))) : 0; // 照這場平均一題打多少來估
       const node = (name, s) => `<li class="${s}"><i></i><span>${name}</span></li>`;
       const stat = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
-      this.result = { kind, lose, me: st.fighter, foe: foe.char, canvas: foe.canvas, size: this.sizes(), rage: st.stage === 2 && st.rage, scene: this.scene };
+      const mc = st.morph && FIGHTERS[st.fighter]?.morph?.cases?.[st.morph.id];
+      this.result = { kind, lose, me: st.fighter, foe: foe.char, canvas: foe.canvas, size: this.sizes(), rage: st.stage === 2 && st.rage, scene: this.scene, gear: mc?.gear ?? -1 };
       return `<section class="bm-res ${kind}" aria-label="對戰結果">
         <div class="bm-res-top"><div class="bm-res-sign"><i class="glow"></i><i class="mark"></i><h1>${win ? '勝利' : lose ? '惜敗' : '未分勝負'}</h1></div>
           <div class="bm-res-who me"><canvas width="384" height="384" aria-hidden="true"></canvas></div>${win ? '' : '<div class="bm-res-who foe"><canvas width="384" height="384" aria-hidden="true"></canvas></div>'}</div>
@@ -1582,6 +1727,7 @@ ${PLAYERS.map((c) => `
       const R = this.result, box = document.querySelector('.bm-res'); if (!R || !box) return;
       const [a, b] = [...box.querySelectorAll('canvas')], fit = (cv, s) => { const k = 100 / 384; cv.style.cssText = `width:${cv.width * k}%;left:${-s.px * k}%;top:${-s.py * k}%`; };
       const me = new SpritePlayer(a, R.me), foe = b && new SpritePlayer(b, R.foe); fit(a, me);
+      if (R.gear >= 0) me.gear = R.gear;
       if (!foe) me.play('idle', { loop: true }); // 打贏：主角自己站中間
       else { if (R.canvas) foe.widen(R.canvas); if (SKIN[R.foe]?.girth) b.parentNode.classList.add('girth'); if (R.size[1] !== 1) a.parentNode.style.scale = R.size[1]; if (R.size[0] !== 1) b.parentNode.style.scale = R.size[0]; fit(b, foe); me.play(R.lose ? 'ko' : 'idle', R.lose ? { holdLast: true } : { loop: true }); foe.rest = R.rage && SKIN[R.foe]?.rage ? 'rage' : 'idle'; foe.play(foe.rest, { loop: true }); }
       requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('on')));

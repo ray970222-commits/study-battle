@@ -331,6 +331,129 @@ BattleCharacters.add({
   },
 });
 
+// ==== mew.js ====
+// 夢幻 → 太古星辰夢幻
+BattleCharacters.add({
+  id: 'mew', role: 'player', order: 6, bigCanvas: true,
+  card: { icon: '🧬', tag: '3 連擊太古覺醒', moves: '撓癢・念力・偷襲｜3 連擊覺醒成太古星辰夢幻！', trait: '特性：變身（複製當前 BOSS 外觀配件、招牌招式與特性）、基因解析（首次進化額外回 10% HP，傷害 +25%）' },
+  forms: {
+    mew: {
+      name: '夢幻', sub: 'Lv.50', icon: '🌸', power: 1, burn: 'blue', finBar: 'fin-fairy',
+      ko: { thud: 7, lifted: 1 },
+      moves: {
+        light: { name: '撓癢', sheet: 'light', vfx: 'soft_impact', cast: [4, 650], hit: 4, stop: 0.055, dash: [80, 310, 560, 820], len: 900, boom: 'burst', burn: false, pop: 'fairy', hint: '🐾 撓癢' },
+        med:   { name: '念力', sheet: 'med', vfx: 'moon_pop', cast: [6, 700], hit: 6, stop: 0.055, shot: ['psychic_orb', 4, 6], land: [172, 224], boom: 'burst', burn: false, pop: 'fairy', hint: '🔮 念力！' },
+        crit:  { name: '偷襲', sheet: 'crit', vfx: 'star_pop', cast: [3, 700], hit: 3, stop: 0.065, dash: [60, 270, 565, 800], len: 850, boom: 'burst', burn: false, pop: 'fairy', hint: '✨ 偷襲！' },
+        fin:   { name: '變身・始祖幻影', sheet: 'fin', vfx: 'heavy_hit', cast: [6, 1050], hit: 6, stop: 0.08, shot: ['psychic_orb', 4, 6], land: [172, 224], boom: 'burst', burn: 'shadow', pop: 'fairy fin' },
+      },
+    },
+    ancientmew: {
+      evolved: true, power: 1.25, // 基因解析：進化後傷害 +25%
+      name: '太古星辰夢幻', short: '太古夢幻', sub: '太古覺醒', icon: '✨', burn: 'shadow', finBar: 'fin-fairy',
+      ko: { thud: 7, lifted: 1 },
+      gene: { heal: 0.1, halo: 'rings', name: '基因解析', line: '🧬 基因解析！額外回復 {n} HP！' },
+      morph: {
+        name: '變身', icon: '🧬', ready: '變身：3 連擊進化並複製對手配件、招式與特性', sheet: 'shield', gear: ['gear_back', 'gear_front'],
+        gearPivot: [230, 180],
+        gearPose: {
+          hurt:  [[0,0,0], [6,17,4], [8,16,8], [10,16,8], [10,17,3], [0,4,0], [0,6,0], [0,4,0], [0,0,0]],
+          light: [[0,0,0], [4,4,2], [4,4,3], [18,12,8], [30,16,12], [0,4,0], [0,4,0], [0,3,0], [0,0,0]],
+          med:   [[0,0,0], [0,6,0], [0,8,2], [4,6,3], [14,12,5], [0,4,0], [0,4,0], [0,0,0]],
+          crit:  [[0,0,0,1], [10,21,6,0.45], [44,34,20,0], [48,38,22,0], [16,14,6,0.55], [4,4,2,1], [0,4,0,1], [0,3,0,1], [0,0,0,1]],
+          fin:   [[0,0,0], [0,2,0], [0,2,0], [0,2,0], [14,16,6], [4,14,4], [0,6,0], [0,4,0], [0,0,0]],
+        },
+        cases: {
+          mewtwo: {
+            kind: 'barrier', val: 0.5, charges: 2, gear: 0, icon: '🔮', tag: '念力屏障', short: '念力屏障',
+            line: '🧬 變身複製「超夢」！獲得念力屏障（減傷 50%×2）與精神強念！', proc: '🔮 念力屏障發動！傷害減半！', off: '念力屏障：已用完', ready: '念力屏障：可減半 2 次攻擊',
+            skill: { name: '精神強念', hint: '🔮 仿效・精神強念！', sheet: 'med', vfx: 'psychic_telekinesis', cast: [6, 900], hit: 6, stop: 0.07, shot: ['psybeam_shot', 4, 6], land: [172, 224], boom: 'burst', burn: 'shadow', pop: 'boss' },
+          },
+          mimikyu: {
+            kind: 'veil', charges: 1, gear: 1, icon: '🎭', tag: '畫皮擋下！', short: '畫皮偽裝',
+            line: '🧬 變身複製「謎擬Q」！獲得畫皮偽裝與暗影爪！', proc: '🎭 畫皮偽裝擋下了攻擊！', off: '畫皮偽裝：已破除', ready: '畫皮偽裝：可擋下 1 次攻擊',
+            skill: { name: '暗影爪', hint: '👻 仿效・暗影爪！', sheet: 'crit', vfx: 'shadow_slash', cast: [4, 750], hit: 4, stop: 0.07, dash: [70, 275, 540, 800], len: 880, boom: 'burst', burn: 'shadow', pop: 'boss' },
+          },
+          darkrai: {
+            kind: 'nightmare', val: 0.06, gear: 2, icon: '🌑', tag: '夢魘侵蝕', short: '暗黑夢魘',
+            line: '🧬 變身複製「達克萊伊」！獲得暗黑夢魘與暗黑洞！', proc: '🌑 暗黑夢魘侵蝕！追加 {n} 傷害！', ready: '暗黑夢魘：答對追加 6% 侵蝕傷害',
+            skill: { name: '暗黑洞', hint: '🌑 仿效・暗黑洞！', sheet: 'med', vfx: 'shadow_pop', cast: [6, 800], hit: 6, stop: 0.07, foeChar: 'darkrai', shot: ['orb', 4, 6], land: [172, 224], boom: 'boom', burn: 'shadow', pop: 'boss' },
+          },
+          garchomp: {
+            kind: 'recoil', val: 15, gear: 3, icon: '🦈', tag: '粗糙皮膚！', short: '粗糙皮膚',
+            line: '🧬 變身複製「烈咬陸鯊」！獲得粗糙皮膚（反震 {n} HP）與流星群！', proc: '🦈 粗糙皮膚反震！對手損失 {n} HP！', ready: '粗糙皮膚：受擊反震 15 HP',
+            skill: { name: '流星群', hint: '☄️ 仿效・流星群！', sheet: 'med', vfx: 'heavy_hit', cast: [6, 800], hit: 6, stop: 0.07, foeChar: 'garchomp', shot: ['meteor_orb', 4, 6], land: [172, 224], boom: 'meteor_boom', burn: 'fire', pop: 'fire' },
+          },
+          rayquaza: {
+            kind: 'delta', val: 0.3, gear: 4, icon: '🌪️', tag: '德爾塔氣流', short: '氣流-30%',
+            line: '🧬 變身複製「烈空坐」！獲得德爾塔氣流（減傷 30%）與畫龍點睛！', proc: '🌪️ 德爾塔氣流護體！', ready: '德爾塔氣流：受到傷害 -30%',
+            skill: { name: '畫龍點睛', hint: '🐉 仿效・畫龍點睛！', sheet: 'med', vfx: 'emerald_slash', cast: [6, 850], hit: 6, stop: 0.07, foeChar: 'rayquaza', shot: ['ascent_orb', 4, 6], land: [172, 224], boom: 'ascent_boom', burn: 'blue', pop: 'crit' },
+          },
+          blackrayquaza: {
+            kind: 'delta', val: 0.3, gear: 5, icon: '🌪️', tag: '德爾塔氣流', short: '氣流-30%',
+            line: '🧬 變身複製「異色烈空坐」！獲得德爾塔氣流與超級畫龍點睛！', proc: '🌪️ 德爾塔氣流護體！', ready: '德爾塔氣流：受到傷害 -30%',
+            skill: { name: '超級畫龍點睛', hint: '⚡ 仿效・超級畫龍點睛！', sheet: 'med', vfx: 'heavy_hit', cast: [6, 850], hit: 6, stop: 0.07, foeChar: 'blackrayquaza', shot: ['calamity_orb', 4, 6], land: [172, 224], boom: 'calamity_boom', burn: 'fire', pop: 'fire' },
+          },
+          snorlax: {
+            kind: 'napHeal', val: 0.15, charges: 1, gear: 6, icon: '💤', tag: '貪睡回復', short: '回血+15%',
+            line: '🧬 變身複製「卡比獸」！下次答對多回 15% HP 並學會破壞光線！', proc: '💤 貪睡回復！額外回復 {n} HP！', off: '貪睡回復：已回復', ready: '貪睡回復：下次答對多回 15% HP',
+            skill: { name: '破壞光線', hint: '💥 仿效・破壞光線！', sheet: 'med', vfx: 'solar_flare', cast: [6, 800], hit: 6, stop: 0.07, foeChar: 'snorlax', shot: ['beam_orb', 4, 6], land: [172, 224], boom: 'beam_boom', burn: 'fire', pop: 'fire' },
+          },
+          wailord: {
+            kind: 'waterPower', val: 1.15, gear: 7, icon: '🐳', tag: '攻擊 +15%', short: '噴水+15%',
+            line: '🧬 變身複製「吼吼鯨」！HP 半血以上攻擊 +15% 並學會噴水！', off: '滿血噴水：HP 一半以下失效', ready: '滿血噴水：HP 半血以上攻擊 +15%',
+            skill: { name: '噴水', hint: '🌊 仿效・噴水！', sheet: 'med', vfx: 'blue_pop', cast: [6, 800], hit: 6, stop: 0.07, foeChar: 'wailord', shot: ['spout_orb', 4, 6], land: [172, 224], boom: 'spout_boom', burn: 'blue', pop: 'blue' },
+          },
+        },
+      },
+      moves: {
+        light: { name: '模仿', sheet: 'light', vfx: 'star_pop', cast: [4, 650], hit: 4, stop: 0.055, dash: [80, 310, 565, 830], len: 925, boom: 'burst', burn: false, pop: 'moon', hint: '🪞 模仿' },
+        med:   { name: '幻象光線', sheet: 'med', vfx: 'moon_pop', cast: [6, 750], hit: 6, stop: 0.06, shot: ['psybeam_shot', 4, 6], land: [172, 224], boom: 'burst', burn: false, pop: 'moon', hint: '🌈 幻象光線！' },
+        crit:  { name: '仿效', sheet: 'crit', vfx: 'star_pop', cast: [4, 720], hit: 4, stop: 0.07, dash: [70, 275, 540, 800], len: 880, boom: 'burst', burn: false, pop: 'moon', hint: '⚡ 仿效！' },
+        fin:   { name: '終極・起源變身超新星', sheet: 'fin', vfx: 'heavy_hit', cast: [6, 1150], hit: 6, stop: 0.08, shot: ['supernova_orb', 4, 6], land: [172, 224], boom: 'burst', burn: 'fire', pop: 'moon fin' },
+      },
+    },
+  },
+  evolve: { to: 'ancientmew', sheet: 'evolve', tag: '太古星辰夢幻', stamp: 'mega sun moon', gain: '太古覺醒！', popAt: [22, 12], brief: 1, skill: 'fairy_bloom', flash: 4, at: 650, line: '✨ 基因共鳴！夢幻 太古覺醒 → 太古星辰夢幻！！', bar: 'fin-fairy', pop: 'fairy' },
+  ja: {
+    card: { tag: '3連続正解で太古覚醒', moves: 'くすぐる・ねんりき・ふいうち｜3連続正解でエンシェントミュウに覚醒！', trait: 'とくせい：へんしん（ボスの装備・わざ・特性をコピー）／いでんしかいせき（初回進化でHP10%回復・攻撃+25%）' },
+    forms: {
+      mew: {
+        name: 'ミュウ',
+        moves: {
+          light: { name: 'くすぐる', hint: '🐾 くすぐる' },
+          med:   { name: 'ねんりき', hint: '🔮 ねんりき！' },
+          crit:  { name: 'ふいうち', hint: '✨ ふいうち！' },
+          fin:   { name: 'へんしん' },
+        },
+      },
+      ancientmew: {
+        name: 'エンシェントミュウ', short: 'エンシェントミュウ', sub: '太古覚醒',
+        gene: { name: 'いでんしかいせき', line: '🧬 いでんしかいせき！HPを {n} かいふく！' },
+        morph: {
+          name: 'へんしん', ready: 'へんしん：3連続正解で進化してボスの装備・わざ・特性をコピー',
+          cases: {
+            mewtwo:        { tag: 'サイコバリア', short: 'バリア',     line: '🧬 へんしんで「ミュウツー」のサイコバリアとサイコキネシスをコピー！', proc: '🔮 サイコバリアはつどう！ダメージはんげん！', off: 'サイコバリア：しようずみ', ready: 'サイコバリア：2かい ダメージはんげん', skill: { name: 'サイコキネシス', hint: '🔮 さきどり・サイコキネシス！' } },
+            mimikyu:       { tag: 'ばけのかわ！', short: 'ばけのかわ', line: '🧬 へんしんで「ミミッキュ」のばけのかわとシャドークローをコピー！', proc: '🎭 ばけのかわが こうげきを ふせいだ！', off: 'ばけのかわ：はがれた', ready: 'ばけのかわ：こうげきを 1かい ふせぐ', skill: { name: 'シャドークロー', hint: '👻 さきどり・シャドークロー！' } },
+            darkrai:       { tag: 'ナイトメア',   short: 'ナイトメア', line: '🧬 へんしんで「ダークライ」のナイトメアとダークホールをコピー！', proc: '🌑 ナイトメアの しんしょく！ついか {n} ダメージ！', ready: 'ナイトメア：せいかいの たびに 6% ついかダメージ', skill: { name: 'ダークホール', hint: '🌑 さきどり・ダークホール！' } },
+            garchomp:      { tag: 'さめはだ！',   short: 'さめはだ',   line: '🧬 へんしんで「ガブリアス」のさめはだとりゅうせいぐんをコピー！', proc: '🦈 さめはだで {n} ダメージを かえした！', ready: 'さめはだ：こうげきを うけると 15 はんげき', skill: { name: 'りゅうせいぐん', hint: '☄️ さきどり・りゅうせいぐん！' } },
+            rayquaza:      { tag: 'デルタ気流',   short: '気流-30%',   line: '🧬 へんしんで「レックウザ」のデルタストリームとガリョウテンセイをコピー！', proc: '🌪️ デルタストリームが まもる！', ready: 'デルタストリーム：うける ダメージ -30%', skill: { name: 'ガリョウテンセイ', hint: '🐉 さきどり・ガリョウテンセイ！' } },
+            blackrayquaza: { tag: 'デルタ気流',   short: '気流-30%',   line: '🧬 へんしんで「黒いレックウザ」のデルタストリームとガリョウテンセイをコピー！', proc: '🌪️ デルタストリームが まもる！', ready: 'デルタストリーム：うける ダメージ -30%', skill: { name: 'ガリョウテンセイ', hint: '⚡ さきどり・ガリョウテンセイ！' } },
+            snorlax:       { tag: 'ねむる回復',   short: '回復+15%',   line: '🧬 へんしんで「カビゴン」のねむる回復とはかいこうせんをコピー！', proc: '💤 ねむる回復！HPを {n} かいふく！', off: 'ねむる回復：かいふくずみ', ready: 'ねむる回復：つぎの せいかいで HP+15%', skill: { name: 'はかいこうせん', hint: '💥 さきどり・はかいこうせん！' } },
+            wailord:       { tag: 'しおふき',     short: 'しおふき',   line: '🧬 へんしんで「ホエルオー」のしおふきをコピー！', off: 'しおふき：HPはんぶん いかで こうかぎれ', ready: 'しおふき：HPはんぶん いじょうで こうげき+15%', skill: { name: 'しおふき', hint: '🌊 さきどり・しおふき！' } },
+          },
+        },
+        moves: {
+          light: { name: 'ものまね', hint: '🪞 ものまね' },
+          med:   { name: 'サイケこうせん', hint: '🌈 サイケこうせん！' },
+          crit:  { name: 'さきどり', hint: '⚡ さきどり！' },
+          fin:   { name: 'ジェネシス・へんしん' },
+        },
+      },
+    },
+    evolve: { tag: 'エンシェントミュウ', gain: '太古覚醒！', line: '✨ エンシェントミュウに かくせいした！' },
+  },
+});
+
 // ==== mewtwo.js ====
 // 超夢：每場固定的第一隻 BOSS
 BattleCharacters.add({

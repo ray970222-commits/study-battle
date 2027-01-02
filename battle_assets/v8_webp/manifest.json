@@ -23711,5 +23711,564 @@
     ]
    ]
   }
+ },
+ "mew": {
+  "idle": {
+   "file": "v8_webp/mew_idle.webp",
+   "frames": 24,
+   "cols": 6,
+   "rows": 4,
+   "fw": 253,
+   "fh": 260,
+   "ox": 56,
+   "oy": 89,
+   "cell": 384,
+   "fps": 11,
+   "cyc": 1,
+   "sway": 1,
+   "float": 4
+  },
+  "hurt": {
+   "file": "v8_webp/mew_hurt.webp",
+   "frames": 9,
+   "cols": 6,
+   "rows": 2,
+   "fw": 242,
+   "fh": 240,
+   "ox": 61,
+   "oy": 113,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    83,
+    83,
+    83,
+    83,
+    83,
+    83,
+    83,
+    83,
+    83
+   ],
+   "mix": 0.035
+  },
+  "ko": {
+   "file": "v8_webp/mew_ko.webp",
+   "frames": 9,
+   "cols": 6,
+   "rows": 2,
+   "fw": 270,
+   "fh": 219,
+   "ox": 63,
+   "oy": 150,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    120,
+    120,
+    120,
+    120,
+    130,
+    140,
+    130,
+    120,
+    130
+   ],
+   "mix": 0.035
+  },
+  "light": {
+   "file": "v8_webp/mew_light.webp",
+   "frames": 9,
+   "cols": 6,
+   "rows": 2,
+   "fw": 268,
+   "fh": 231,
+   "ox": 66,
+   "oy": 122,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    95,
+    95,
+    90,
+    75,
+    130,
+    110,
+    105,
+    100,
+    100
+   ],
+   "mix": 0.035
+  },
+  "med": {
+   "file": "v8_webp/mew_med.webp",
+   "frames": 9,
+   "cols": 6,
+   "rows": 2,
+   "fw": 249,
+   "fh": 264,
+   "ox": 67,
+   "oy": 93,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    95,
+    100,
+    100,
+    80,
+    120,
+    140,
+    120,
+    105,
+    100
+   ],
+   "mix": 0.035
+  },
+  "crit": {
+   "file": "v8_webp/mew_crit.webp",
+   "frames": 7,
+   "cols": 6,
+   "rows": 2,
+   "fw": 339,
+   "fh": 240,
+   "ox": 25,
+   "oy": 112,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    105,
+    105,
+    120,
+    150,
+    135,
+    120,
+    115
+   ],
+   "mix": 0.035
+  },
+  "fin": {
+   "file": "v8_webp/mew_fin.webp",
+   "frames": 9,
+   "cols": 6,
+   "rows": 2,
+   "fw": 255,
+   "fh": 260,
+   "ox": 62,
+   "oy": 104,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    95,
+    105,
+    110,
+    90,
+    130,
+    150,
+    140,
+    110,
+    110
+   ],
+   "mix": 0.035
+  },
+  "evolve": {
+   "file": "v8_webp/mew_evolve.webp",
+   "frames": 9,
+   "cols": 6,
+   "rows": 2,
+   "fw": 293,
+   "fh": 299,
+   "ox": 53,
+   "oy": 84,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    120,
+    120,
+    130,
+    140,
+    240,
+    150,
+    140,
+    130,
+    140
+   ],
+   "mix": 0.035
+  },
+  "psychic_orb": {
+   "file": "v8_webp/mew_psychic_orb.webp",
+   "frames": 4,
+   "cols": 4,
+   "rows": 1,
+   "fw": 143,
+   "fh": 94,
+   "ox": 227,
+   "oy": 189,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    83,
+    83,
+    83,
+    83
+   ],
+   "at": [
+    299,
+    236
+   ]
+  },
+  "aura": {
+   "file": "v8_webp/mew_aura.webp",
+   "frames": 3,
+   "cols": 3,
+   "rows": 1,
+   "fw": 144,
+   "fh": 145,
+   "ox": 119,
+   "oy": 147,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    83,
+    83,
+    83
+   ],
+   "front": 0.35
+  },
+  "burst": {
+   "file": "v8_webp/mew_burst.webp",
+   "frames": 3,
+   "cols": 3,
+   "rows": 1,
+   "fw": 144,
+   "fh": 144,
+   "ox": 120,
+   "oy": 149,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    83,
+    83,
+    83
+   ],
+   "front": 0.35
+  }
+ },
+ "ancientmew": {
+  "idle": {
+   "file": "v8_webp/ancientmew_idle.webp",
+   "frames": 24,
+   "cols": 6,
+   "rows": 4,
+   "fw": 229,
+   "fh": 266,
+   "ox": 70,
+   "oy": 84,
+   "cell": 384,
+   "fps": 11,
+   "cyc": 1,
+   "sway": 1,
+   "float": 4
+  },
+  "hurt": {
+   "file": "v8_webp/ancientmew_hurt.webp",
+   "frames": 9,
+   "cols": 6,
+   "rows": 2,
+   "fw": 220,
+   "fh": 251,
+   "ox": 77,
+   "oy": 102,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    83,
+    83,
+    83,
+    83,
+    83,
+    83,
+    83,
+    83,
+    83
+   ],
+   "mix": 0.035
+  },
+  "ko": {
+   "file": "v8_webp/ancientmew_ko.webp",
+   "frames": 9,
+   "cols": 6,
+   "rows": 2,
+   "fw": 270,
+   "fh": 236,
+   "ox": 69,
+   "oy": 130,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    120,
+    120,
+    120,
+    120,
+    130,
+    140,
+    130,
+    120,
+    130
+   ],
+   "mix": 0.035
+  },
+  "light": {
+   "file": "v8_webp/ancientmew_light.webp",
+   "frames": 9,
+   "cols": 6,
+   "rows": 2,
+   "fw": 261,
+   "fh": 251,
+   "ox": 58,
+   "oy": 101,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    95,
+    95,
+    90,
+    75,
+    135,
+    115,
+    110,
+    105,
+    105
+   ],
+   "mix": 0.035
+  },
+  "med": {
+   "file": "v8_webp/ancientmew_med.webp",
+   "frames": 8,
+   "cols": 6,
+   "rows": 2,
+   "fw": 260,
+   "fh": 247,
+   "ox": 50,
+   "oy": 105,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    95,
+    105,
+    105,
+    80,
+    130,
+    150,
+    125,
+    110
+   ],
+   "mix": 0.035
+  },
+  "crit": {
+   "file": "v8_webp/ancientmew_crit.webp",
+   "frames": 9,
+   "cols": 6,
+   "rows": 2,
+   "fw": 304,
+   "fh": 247,
+   "ox": 38,
+   "oy": 105,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    85,
+    85,
+    75,
+    70,
+    135,
+    115,
+    105,
+    105,
+    105
+   ],
+   "mix": 0.035
+  },
+  "fin": {
+   "file": "v8_webp/ancientmew_fin.webp",
+   "frames": 9,
+   "cols": 6,
+   "rows": 2,
+   "fw": 243,
+   "fh": 248,
+   "ox": 57,
+   "oy": 105,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    100,
+    110,
+    115,
+    115,
+    140,
+    180,
+    160,
+    120,
+    120
+   ],
+   "mix": 0.035
+  },
+  "psybeam_shot": {
+   "file": "v8_webp/ancientmew_psybeam_shot.webp",
+   "frames": 4,
+   "cols": 4,
+   "rows": 1,
+   "fw": 166,
+   "fh": 96,
+   "ox": 214,
+   "oy": 189,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    83,
+    83,
+    83,
+    83
+   ],
+   "at": [
+    297,
+    237
+   ]
+  },
+  "supernova_orb": {
+   "file": "v8_webp/ancientmew_supernova_orb.webp",
+   "frames": 4,
+   "cols": 4,
+   "rows": 1,
+   "fw": 179,
+   "fh": 162,
+   "ox": 205,
+   "oy": 152,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    83,
+    83,
+    83,
+    83
+   ],
+   "at": [
+    295,
+    233
+   ]
+  },
+  "aura": {
+   "file": "v8_webp/ancientmew_aura.webp",
+   "frames": 3,
+   "cols": 3,
+   "rows": 1,
+   "fw": 146,
+   "fh": 147,
+   "ox": 118,
+   "oy": 146,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    83,
+    83,
+    83
+   ],
+   "front": 0.35
+  },
+  "burst": {
+   "file": "v8_webp/ancientmew_burst.webp",
+   "frames": 3,
+   "cols": 3,
+   "rows": 1,
+   "fw": 146,
+   "fh": 146,
+   "ox": 119,
+   "oy": 148,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    83,
+    83,
+    83
+   ],
+   "front": 0.35
+  },
+  "rings": {
+   "file": "v8_webp/ancientmew_rings.webp",
+   "frames": 3,
+   "cols": 3,
+   "rows": 1,
+   "fw": 169,
+   "fh": 185,
+   "ox": 109,
+   "oy": 128,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    83,
+    83,
+    83
+   ],
+   "front": 0.35
+  },
+  "shield": {
+   "file": "v8_webp/ancientmew_shield.webp",
+   "frames": 1,
+   "cols": 1,
+   "rows": 1,
+   "fw": 159,
+   "fh": 159,
+   "ox": 113,
+   "oy": 142,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    460
+   ],
+   "front": 0.35
+  },
+  "gear_back": {
+   "file": "v8_webp/ancientmew_gear_back.webp",
+   "frames": 8,
+   "cols": 4,
+   "rows": 2,
+   "fw": 384,
+   "fh": 384,
+   "ox": 0,
+   "oy": 0,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ]
+  },
+  "gear_front": {
+   "file": "v8_webp/ancientmew_gear_front.webp",
+   "frames": 8,
+   "cols": 4,
+   "rows": 2,
+   "fw": 384,
+   "fh": 384,
+   "ox": 0,
+   "oy": 0,
+   "cell": 384,
+   "fps": 18,
+   "dur": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ]
+  }
  }
 }

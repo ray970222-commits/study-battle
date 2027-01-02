@@ -63,7 +63,7 @@
 @keyframes bm-lunge{0%{transform:translate(var(--bg-floor-x,0px),var(--bg-floor-y,0px))}22%{transform:translate(calc(var(--bg-floor-x,0px) - 10px),var(--bg-floor-y,0px))}52%{transform:translate(calc(var(--bg-floor-x,0px) + clamp(110px,34vw,300px)*var(--near,1)),var(--bg-floor-y,0px))}100%{transform:translate(var(--bg-floor-x,0px),var(--bg-floor-y,0px))}}
 
 /* Floating UI overlays above front VFX (z-index >= 30) */
-.bm-combo{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:32;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:900;color:#fff;background:linear-gradient(90deg,#d97706,#ea580c);box-shadow:0 3px 12px rgba(0,0,0,.4)}
+.bm-combo{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:32;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:900;color:#fff;white-space:nowrap;background:linear-gradient(90deg,#d97706,#ea580c);box-shadow:0 3px 12px rgba(0,0,0,.4)}
 .bm-combo.megax{background:linear-gradient(90deg,#0284c7,#4f46e5)}
 .bm-banner{
   position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:32;
